@@ -2,10 +2,12 @@
 // First-visit "label this sample" dialog: the site's classifier can't place the
 // visitor and asks them to annotate themselves. Opens once (remembered in
 // localStorage), and again from the /visitor node or the footer. Submitting
-// POSTs the label to SITE.labelEndpoint in the background; the visitor never
-// leaves the page.
+// POSTs the label to SITE.labelEndpoint (a Google Apps Script web app that appends
+// a row to a sheet; see scripts/visitor-labels.gs) in the background.
 import { SITE } from '../consts';
 const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
+// Name, email, and note only appear once there is somewhere to save them.
+const wired = SITE.labelEndpoint.length > 0;
 ---
 
 <dialog class="vl" id="vl" aria-labelledby="vl-title">
@@ -78,16 +80,20 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
           ))}
         </fieldset>
 
-        <label class="vl-field"><span>name</span><input type="text" name="name" autocomplete="name" placeholder="optional" /></label>
-        <label class="vl-field"><span>email</span><input type="email" name="email" autocomplete="email" placeholder="if you'd like a reply" /></label>
-        <label class="vl-field"><span>note</span><textarea name="note" rows="2" placeholder="say hi, or tell me what you're building"></textarea></label>
+        {wired && (
+          <>
+            <label class="vl-field"><span>name</span><input type="text" name="name" autocomplete="name" maxlength="80" placeholder="optional" /></label>
+            <label class="vl-field"><span>email</span><input type="email" name="email" autocomplete="email" maxlength="120" placeholder="if you'd like a reply" /></label>
+            <label class="vl-field"><span>note</span><textarea name="note" rows="2" maxlength="600" placeholder="say hi, or tell me what you're building"></textarea></label>
+          </>
+        )}
 
         <div class="vl-actions">
           <button class="vl-skip" type="submit" value="skip">skip · stay unlabeled</button>
           <button class="btn primary vl-send" type="submit" value="send">submit label →</button>
         </div>
-        <p class="vl-fine">Goes to Arsalan and nowhere else.</p>
-        <p class="vl-done" id="vl-done" hidden>label saved ✓ added to the training set</p>
+        {wired && <p class="vl-fine">Saved to Arsalan's private sheet. Nothing else is tracked.</p>}
+        <p class="vl-done" id="vl-done" hidden>{wired ? 'label saved ✓ added to the training set' : 'label applied ✓'}</p>
       </div>
     </div>
   </form>
@@ -197,7 +203,9 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
       if (endpoint) {
         const payload = { class: cls || 'unlabeled', name: String(d.get('name') || ''), email: String(d.get('email') || ''), note: String(d.get('note') || ''), page: location.pathname, at: new Date().toISOString() };
         // fire and forget: a failed log must never bother the visitor
-        fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
+        // Apps Script web apps can't answer a CORS preflight, so this is a "simple" request:
+        // text/plain body, no-cors. The response is opaque, which is fine; nothing is read back.
+        fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
       }
       document.getElementById('vl-done')!.hidden = false;
       setTimeout(() => dlg.close(), 1100);

@@ -9,7 +9,8 @@ export const SITE = {
   tagline: 'Building AI products, autonomous robots, and software that scales.',
   email: 'arsalan.m.ghogari@gmail.com',
   ogImage: '/headshot.jpg',
-  // Where visitor labels are POSTed as JSON (a form endpoint you control). Empty = nothing is sent.
+  // Google Apps Script web-app URL that appends visitor labels to your sheet (setup: scripts/visitor-labels.gs).
+  // Empty = the dialog shows only the class picker and nothing is sent.
   labelEndpoint: '',
 };
 
