@@ -17,6 +17,7 @@ const year = new Date().getFullYear();
           <a href={SOCIAL.instagram} target="_blank" rel="noopener">Instagram</a>
           <a href={SOCIAL.linkedin} target="_blank" rel="noopener">LinkedIn</a>
           <a href={SOCIAL.resume} target="_blank" rel="noopener">Résumé</a>
+          <a href="#label" data-open-label>Label yourself</a>
         </div>
       </div>
       <div class="meta">
@@ -93,4 +94,8 @@ const year = new Date().getFullYear();
       window.dispatchEvent(new CustomEvent((b as HTMLElement).dataset.evt!))
     )
   );
+</script>
+
+<script>
+  document.querySelectorAll('[data-open-label]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('open-label')); }));
 </script>

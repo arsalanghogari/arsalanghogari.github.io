@@ -6,6 +6,7 @@ import CommandPalette from '../components/CommandPalette.astro';
 import Terminal from '../components/Terminal.astro';
 import Detection from '../components/Detection.astro';
 import DevConsole from '../components/DevConsole.astro';
+import VisitorLabel from '../components/VisitorLabel.astro';
 
 interface Props {
   title?: string;
@@ -38,6 +39,7 @@ const { title, description, image, type, person, footer = true } = Astro.props;
     <Terminal />
     <Detection />
     <DevConsole />
+    <VisitorLabel />
 
     <script>
       // Heading decode: section titles resolve out of glyph noise on scroll-in.

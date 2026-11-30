@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RoleCard from '../components/RoleCard.astro';
 import MissionScene from '../components/MissionScene.astro';
+import NodeGraph from '../components/NodeGraph.astro';
 import RagPipeline from '../components/RagPipeline.astro';
 import FactorGraph from '../components/FactorGraph.astro';
 import LiveDetect from '../components/LiveDetect.astro';
@@ -44,22 +45,7 @@ import {
   <section id="about" class="sec" data-detect="about" data-conf="0.96">
     <div class="wrap">
       <div class="sec-head"><span class="sec-idx">02</span><h2 class="sec-title">About</h2></div>
-      <div class="about-grid io-reveal">
-      <div class="about-photo detect" data-detect="software engineer" data-conf="0.99">
-        <span class="tag">human 0.99</span>
-        <img src="/images/headshot.jpg" alt="Arsalan Ghogari" width="220" height="220" loading="lazy" />
-      </div>
-      <div class="prose about">
-        <p>
-          CS + Business at USC, specializing in AI applications. I build perception and autonomy for robots,
-          retrieval systems that ship to thousands of users, and the tooling around them.
-        </p>
-        <p>
-          Currently: software lead on an autonomous sub, AI engineer on an industry capstone, and owner of a
-          platform used by 20,000+ students. Looking for new-grad SWE roles, May 2027.
-        </p>
-      </div>
-      </div>
+      <div class="io-reveal"><NodeGraph /></div>
     </div>
   </section>
 
@@ -159,10 +145,6 @@ import {
   .hero-tags { font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.04em; color: var(--ink-soft); margin: 24px 0 0; text-transform: uppercase; }
   .links { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
   .hero-scene { position: relative; justify-self: end; width: 100%; }
-  .about-grid { display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: start; }
-  @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } .about-photo { width: 200px; margin: 0 auto 8px; } }
-  .about-photo { position: relative; width: 220px; }
-  .about-photo img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
 
   /* roles (cards rendered by RoleCard.astro) */
   /* timeline rail down the left; fills as you scroll, a node per role lights when reached */
@@ -208,14 +190,6 @@ import {
   .edu-honors { display: flex; flex-wrap: wrap; gap: 8px; max-width: 320px; justify-content: flex-end; }
   @media (max-width: 720px) { .edu-honors { justify-content: flex-start; max-width: none; } }
 
-  .about p { margin: 0 0 16px; }
-  .about a {
-    color: var(--accent);
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-    transition: border-color 0.15s ease;
-  }
-  .about a:hover { border-bottom-color: var(--accent); }
 </style>
 
 <script>
