@@ -33,10 +33,11 @@ const { role: r } = Astro.props;
         </a>
       ) : r.media.kind === 'shot' && r.orgHref && r.media.embed !== false ? (
         <div class="live-frame" data-live>
-          <div class="lf-bar"><span></span><span></span><span></span><span class="lf-url">{r.orgHref.replace(/^https?:\/\//, '')}</span><span class="lf-tag">live · scroll inside</span></div>
+          <div class="lf-bar"><span></span><span></span><span></span><span class="lf-url">{r.orgHref.replace(/^https?:\/\//, '')}</span><span class="lf-tag"><span class="lf-t-live">live · scroll inside</span><span class="lf-t-open">tap to open ↗</span></span></div>
           <div class="lf-view">
             <img class="lf-poster" src={r.media.src} alt={r.media.alt} loading="lazy" />
-            <iframe src={r.orgHref} title={`${r.org} website, live`} loading="lazy" tabindex="-1" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+            <a class="lf-open" href={r.orgHref} target="_blank" rel="noopener" aria-label={`Open ${r.org} website in a new tab`}></a>
+            <iframe data-src={r.orgHref} title={`${r.org} website, live`} loading="lazy" tabindex="-1" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
           </div>
         </div>
       ) : (
@@ -84,7 +85,7 @@ const { role: r } = Astro.props;
   .lf-bar > span:nth-child(-n+3) { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
   .lf-url { margin-left: 6px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; }
   .lf-tag { margin-left: auto; text-transform: uppercase; color: var(--good); flex: none; }
-  @container (max-width: 260px) { .lf-tag { display: none; } }
+  @container (max-width: 260px) { .live-frame:not(.poster) .lf-tag { display: none; } }
   .live-frame { container-type: inline-size; }
   .lf-view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #fff; }
   .lf-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: opacity 0.4s; }
@@ -95,6 +96,12 @@ const { role: r } = Astro.props;
   .live-frame.loaded .lf-poster { opacity: 0; }
   .live-frame.loaded iframe { opacity: 1; }
   .live-frame.loaded:hover iframe { pointer-events: auto; }
+  /* phones / touch: no embedded page (it would trap scrolling and cost data) — the poster links out */
+  .lf-open { position: absolute; inset: 0; z-index: 2; display: none; }
+  .lf-t-open { display: none; }
+  .live-frame.poster .lf-open { display: block; }
+  .live-frame.poster .lf-t-live { display: none; }
+  .live-frame.poster .lf-t-open { display: inline; }
   .logo-tile {
     width: 100%;
     aspect-ratio: 4 / 3;
@@ -110,9 +117,11 @@ const { role: r } = Astro.props;
 
 <script>
   // swap the poster for the live page once the iframe has rendered
+  const canEmbed = matchMedia('(hover: hover) and (min-width: 721px)').matches;
   document.querySelectorAll<HTMLElement>('[data-live]').forEach((f) => {
     const fr = f.querySelector('iframe')!;
-    const ok = () => f.classList.add('loaded');
-    fr.addEventListener('load', ok);
+    if (!canEmbed) { f.classList.add('poster'); fr.remove(); return; }
+    fr.addEventListener('load', () => f.classList.add('loaded'));
+    fr.src = fr.dataset.src!;
   });
 </script>

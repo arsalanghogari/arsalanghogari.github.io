@@ -43,7 +43,8 @@ const year = new Date().getFullYear();
   .big {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+    font-size: clamp(1.15rem, 5.6vw, 2.6rem);
+    overflow-wrap: anywhere;
     letter-spacing: -0.02em;
     line-height: 1;
   }
@@ -59,6 +60,7 @@ const year = new Date().getFullYear();
   }
   .socials a { color: var(--ink-soft); text-decoration: none; transition: color 0.15s ease; }
   .socials a:hover { color: var(--accent); }
+  @media (max-width: 720px) { .socials { gap: 4px 20px; } .socials a { padding: 10px 0; } .big a { display: inline-block; padding: 8px 0; } }
   .meta { text-align: right; }
   .legal { font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-soft); }
   .built {

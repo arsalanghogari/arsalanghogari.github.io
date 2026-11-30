@@ -191,6 +191,11 @@ const data = {
     font-family: var(--font-mono);
     font-size: 0.82rem;
   }
+  @media (max-width: 720px) { #term-in { font-size: 16px; } }
+  /* never scroll sideways: long log lines wrap, and the input can shrink */
+  .term-body { overflow-x: hidden; }
+  .term-body :global(.t-row), .term-body :global(.t-echo) { overflow-wrap: anywhere; min-width: 0; }
+  #term-in { min-width: 0; }
 </style>
 
 <script>

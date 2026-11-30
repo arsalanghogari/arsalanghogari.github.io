@@ -59,6 +59,7 @@ const FOCUS: Record<number, string> = { 2: '50% 18%' }; // where to crop portrai
   /* postcards */
   .ring-wrap { position: relative; aspect-ratio: 2.6 / 1; perspective: 600px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
   .ring-wrap:active { cursor: grabbing; }
+  @media (max-width: 720px) { .ring-wrap { aspect-ratio: 16 / 10; } }
   .ring { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(-150px) rotateY(0deg); }
   .ring img { position: absolute; left: calc(50% - 50px); top: calc(50% - 36px); width: 100px; height: 72px; object-fit: cover; border: 1px solid var(--line); backface-visibility: hidden; }
   .hint { position: absolute; right: 10px; bottom: 8px; font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
