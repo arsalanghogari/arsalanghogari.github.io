@@ -3,6 +3,11 @@
 // nodes around it, wired with topics that carry message pulses. Nodes drag;
 // clicking one opens it in the inspector (#/id). On phones it collapses to a plain list.
 import { NODES } from '../data/nodes';
+const GROUPS = [
+  { kind: 'role', label: 'experience' },
+  { kind: 'proj', label: 'projects' },
+  { kind: 'meta', label: 'about me' },
+] as const;
 ---
 
 <div class="ng" id="ng">
@@ -18,7 +23,7 @@ import { NODES } from '../data/nodes';
       ))}
     </svg>
 
-    <div class="node center" data-id="center" style="--x:50%;--y:45%">
+    <div class="node center" data-id="center" style="--x:50%;--y:47%">
       <div class="n-head"><span class="n-port"></span>/arsalan<span class="n-hz">30 Hz</span></div>
       <div class="n-photo detect" data-detect="software engineer" data-conf="0.99">
         <span class="tag">human 0.99</span>
@@ -27,12 +32,21 @@ import { NODES } from '../data/nodes';
       <p class="n-about">Perception and autonomy for robots, retrieval systems that ship, and the tooling around them.</p>
     </div>
 
-    {NODES.map((n) => (
-      <a class={`node n-${n.kind}`} data-id={n.id} href={`#/${n.id}`} style={`--x:${n.x}%;--y:${n.y}%`}>
-        <span class="n-head"><span class="n-port"></span>{n.name}</span>
-        <span class="n-title">{n.title}</span>
-        <span class="n-line">{n.line}</span>
-      </a>
+    <!-- namespaces: what each cluster represents -->
+    <div class="ns ns-role" aria-hidden="true"><span>/experience</span></div>
+    <div class="ns ns-proj" aria-hidden="true"><span>/projects</span></div>
+
+    {GROUPS.map((g) => (
+      <>
+        <p class="ng-gh">{g.label}</p>
+        {NODES.filter((n) => n.kind === g.kind).map((n) => (
+          <a class={`node n-${n.kind}`} data-id={n.id} href={`#/${n.id}`} style={`--x:${n.x}%;--y:${n.y}%`}>
+            <span class="n-head"><span class="n-port"></span>{n.name}</span>
+            <span class="n-title">{n.title}</span>
+            <span class="n-line">{n.line}</span>
+          </a>
+        ))}
+      </>
     ))}
   </div>
 </div>
@@ -47,6 +61,14 @@ import { NODES } from '../data/nodes';
     background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 22px 22px;
   }
   .ng-edges { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  /* namespace boxes behind each cluster */
+  .ns { position: absolute; z-index: 0; border: 1px dashed var(--line); background: color-mix(in srgb, var(--paper) 55%, transparent); pointer-events: none; }
+  .ns span { position: absolute; left: 10px; top: 8px; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ns-role { left: 1%; top: 5%; width: 37%; height: 69%; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .ns-role span { color: var(--accent); }
+  .ns-proj { left: 62.5%; top: 4%; width: 36.5%; height: 87%; border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+  .ns-proj span { color: var(--good); }
+  .ng-gh { display: none; }
   .e path { fill: none; stroke: var(--ink-faint); stroke-opacity: 0.55; stroke-width: 1.2; }
   .e circle { fill: var(--accent); }
   .e-role path { stroke: var(--accent); stroke-opacity: 0.45; }
@@ -82,7 +104,8 @@ import { NODES } from '../data/nodes';
 
   /* phones: no canvas to roam — a readable stack, photo first and centred */
   @media (max-width: 900px) {
-    .ng-hint, .ng-edges { display: none; }
+    .ng-hint, .ng-edges, .ns { display: none; }
+    .ng-gh { display: block; grid-column: 1 / -1; margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
     .ng-board { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; background-image: none; }
     .node { position: static; transform: none; width: auto; cursor: pointer; }
     .center { grid-column: 1 / -1; justify-self: center; width: min(280px, 100%); cursor: default; }
