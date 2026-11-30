@@ -55,20 +55,20 @@ const GROUPS = [
 
 <style>
   .ng { border: 1px solid var(--line); background: var(--panel); }
-  .ng-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .ng-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
   .ng-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good-dot); }
   .ng-hint { margin-left: auto; color: var(--ink-faint); }
   .ng-board {
-    position: relative; height: 1000px; overflow: hidden; touch-action: pan-y;
+    position: relative; height: 1080px; overflow: hidden; touch-action: pan-y;
     background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 22px 22px;
   }
   .ng-edges { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   /* namespace boxes behind each cluster */
   .ns { position: absolute; z-index: 0; border: 1px dashed var(--line); background: color-mix(in srgb, var(--paper) 55%, transparent); pointer-events: none; }
-  .ns span { position: absolute; left: 10px; top: 8px; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; }
-  .ns-role { left: 1%; top: 5.5%; width: 19%; height: 86.5%; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .ns span { position: absolute; left: 12px; top: 9px; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ns-role { left: 0.6%; top: 5.5%; width: 20.8%; height: 86.5%; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .ns-role span { color: var(--accent); }
-  .ns-proj { left: 80%; top: 1.5%; width: 19%; height: 97%; border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+  .ns-proj { left: 78.6%; top: 1.5%; width: 20.8%; height: 97%; border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
   .ns-proj span { color: var(--good); }
   .ng-gh { display: none; }
   .e path { fill: none; stroke: var(--ink-faint); stroke-opacity: 0.55; stroke-width: 1.2; }
@@ -77,11 +77,11 @@ const GROUPS = [
   .e-proj path { stroke: var(--good); stroke-opacity: 0.5; }
   .e-proj circle { fill: var(--good); }
   .e-meta path { stroke-dasharray: 4 4; }
-  .e-label { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink-faint); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
+  .e-label { font-family: var(--font-mono); font-size: 13px; fill: var(--ink-faint); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
 
   .node {
     position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
-    width: 204px; display: flex; flex-direction: column; gap: 3px;
+    width: clamp(186px, 17.2%, 236px); display: flex; flex-direction: column; gap: 4px;
     background: var(--paper); border: 1px solid var(--line); padding: 0 0 9px;
     text-decoration: none; color: var(--ink); cursor: grab; user-select: none; -webkit-user-drag: none;
     transition: box-shadow 0.18s var(--ease), border-color 0.18s;
@@ -89,20 +89,20 @@ const GROUPS = [
   }
   .node:hover, .node.drag { border-color: var(--accent); box-shadow: 0 10px 0 -4px var(--accent-wash); z-index: 5; }
   .node.drag { cursor: grabbing; }
-  .n-head { display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-bottom: 1px solid var(--line); background: var(--panel-2); font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.04em; color: var(--ink-soft); }
+  .n-head { display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-bottom: 1px solid var(--line); background: var(--panel-2); font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--ink-soft); }
   .n-port { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--paper); }
   .n-proj .n-port { border-color: var(--good); }
   .n-meta .n-port { border-color: var(--ink-faint); }
   .n-hz { margin-left: auto; color: var(--good); }
-  .n-title { padding: 6px 9px 0; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; letter-spacing: -0.01em; line-height: 1.15; }
-  .n-line { padding: 0 9px; font-family: var(--font-mono); font-size: 0.6rem; color: var(--ink-soft); line-height: 1.4; }
+  .n-title { padding: 7px 11px 0; font-family: var(--font-display); font-weight: 600; font-size: 1.14rem; letter-spacing: -0.01em; line-height: 1.15; }
+  .n-line { padding: 0 11px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-soft); line-height: 1.4; }
   .n-meta { border-style: dashed; }
 
-  .center { width: 264px; cursor: grab; z-index: 2; padding-bottom: 12px; }
+  .center { width: 300px; cursor: grab; z-index: 2; padding-bottom: 12px; }
   .center:hover, .center.drag { z-index: 2; }
-  .n-photo { position: relative; margin: 16px auto 0; width: 184px; }
+  .n-photo { position: relative; margin: 18px auto 0; width: 204px; }
   .n-photo img { display: block; width: 100%; height: auto; border: 1px solid var(--line); pointer-events: none; }
-  .n-about { margin: 12px 12px 0; font-size: 0.82rem; line-height: 1.4; color: var(--ink-soft); text-align: center; }
+  .n-about { margin: 14px 14px 0; font-size: 0.98rem; line-height: 1.4; color: var(--ink-soft); text-align: center; }
 
   /* phones: no canvas to roam — a readable stack, photo first and centred */
   @media (max-width: 900px) {

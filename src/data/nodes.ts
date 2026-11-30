@@ -30,7 +30,7 @@ export interface GraphNode {
 export const NODES: GraphNode[] = [
   // ---- roles
   {
-    id: 'robosub', name: '/robosub', kind: 'role', topic: 'leads', x: 10.5, y: 48,
+    id: 'robosub', name: '/robosub', kind: 'role', topic: 'leads', x: 11, y: 48,
     title: 'Software Lead', line: 'AUV autonomy · 5–10 engineers',
     org: 'USC RoboSub (Barracuda AUV)', orgHref: 'https://uscfrl.com', date: 'Jan 2025 — Present',
     summary: "Lead software for the Barracuda AUV: vision, SLAM, planning, and mission control on ROS 2 and Jetson.",
@@ -40,7 +40,7 @@ export const NODES: GraphNode[] = [
     artifact: { kind: 'site', href: 'https://uscfrl.com', poster: '/images/robosub-site.jpg', mode: 'live' },
   },
   {
-    id: 'ptdrone', name: '/ptdrone', kind: 'role', topic: 'leads', x: 10.5, y: 14,
+    id: 'ptdrone', name: '/ptdrone', kind: 'role', topic: 'leads', x: 11, y: 14,
     title: 'Software Lead', line: 'capstone · team of 5 · Blender',
     org: 'PTDrone (CSCI 401 Capstone)', orgHref: 'https://ptdrone.tech', date: 'Aug 2026 — Present', live: true,
     summary: "Lead a five-person capstone team building drone manufacturing software for an outside stakeholder.",
@@ -50,7 +50,7 @@ export const NODES: GraphNode[] = [
     artifact: { kind: 'microfactory' },
   },
   {
-    id: 'icp', name: '/usc_icp', kind: 'role', topic: 'builds', x: 10.5, y: 31,
+    id: 'icp', name: '/usc_icp', kind: 'role', topic: 'builds', x: 11, y: 31,
     title: 'AI Engineer', line: 'construction client · NDA',
     org: 'USC Industry Collaboration Program', date: 'Sep 2026 — Present',
     summary: "Sole AI engineer on a student team building internal software for a Canadian construction company.",
@@ -59,7 +59,7 @@ export const NODES: GraphNode[] = [
     artifact: { kind: 'icp' },
   },
   {
-    id: 'usg', name: '/usg', kind: 'role', topic: 'owns', x: 10.5, y: 65,
+    id: 'usg', name: '/usg', kind: 'role', topic: 'owns', x: 11, y: 65,
     title: 'Director of Digital Strategy', line: 'platform for 20,000+ students',
     org: 'USC Undergraduate Student Government', orgHref: 'https://usg.usc.edu', date: 'May 2025 — Present',
     summary: "Own USG's digital platform for 20,000+ undergraduates. Invited back for a second year.",
@@ -69,7 +69,7 @@ export const NODES: GraphNode[] = [
     artifact: { kind: 'site', href: 'https://usg.usc.edu', poster: '/images/usg-site.jpg', mode: 'live' },
   },
   {
-    id: 'mesa', name: '/mesa_u', kind: 'role', topic: 'designs', x: 10.5, y: 82,
+    id: 'mesa', name: '/mesa_u', kind: 'role', topic: 'designs', x: 11, y: 82,
     title: 'Web Lead & Peer Mentor', line: 'full site redesign',
     org: 'C.E.N.T.R.I.C. · USC MESA University Program', orgHref: 'https://mesa-u.usc.edu/', date: 'Aug 2025 — Present',
     summary: "Redesigned the program's website end to end, and mentor its inaugural cohort.",
@@ -81,7 +81,7 @@ export const NODES: GraphNode[] = [
 
   // ---- projects
   {
-    id: 'perception', name: '/perception', kind: 'proj', topic: 'detections', x: 89.5, y: 10,
+    id: 'perception', name: '/perception', kind: 'proj', topic: 'detections', x: 89, y: 10,
     title: 'RoboSub Perception', line: 'mAP 0.40 → 0.90 · runs live',
     org: 'On-vehicle object detection',
     summary: "The detector that lets the sub see. It's running here, in your browser.",
@@ -91,7 +91,7 @@ export const NODES: GraphNode[] = [
     artifact: { kind: 'detect' },
   },
   {
-    id: 'localization', name: '/localization', kind: 'proj', topic: 'pose', x: 89.5, y: 23.5,
+    id: 'localization', name: '/localization', kind: 'proj', topic: 'pose', x: 89, y: 23.5,
     title: 'RoboSub Localization', line: 'GTSAM · every landmark < 0.3 m',
     org: 'GTSAM factor-graph SLAM',
     summary: "Where the sub is, worked out from four noisy sensors.",
@@ -101,7 +101,7 @@ export const NODES: GraphNode[] = [
     artifact: { kind: 'gtsam' },
   },
   {
-    id: 'askusg', name: '/ask_usg', kind: 'proj', topic: 'answers', x: 89.5, y: 37,
+    id: 'askusg', name: '/ask_usg', kind: 'proj', topic: 'answers', x: 89, y: 37,
     title: 'Ask USG', line: 'RAG · answers 83% → 95%', live: true,
     org: 'Production RAG chatbot',
     summary: "A production RAG chatbot for USC's 20,000+ undergraduates.",
@@ -112,7 +112,7 @@ export const NODES: GraphNode[] = [
     layout: 'banner',
   },
   {
-    id: 'postcards', name: '/postcards', kind: 'proj', topic: 'frames', x: 89.5, y: 64,
+    id: 'postcards', name: '/postcards', kind: 'proj', topic: 'frames', x: 89, y: 64,
     title: 'Postcards from Bristol', line: '3D photo carousel · vanilla JS', live: true,
     org: 'Interactive 3D photo carousel',
     summary: "A drag-to-spin 3D photo ring from my semester at the University of Bristol.",
@@ -122,7 +122,7 @@ export const NODES: GraphNode[] = [
     artifact: { kind: 'viz', viz: 'postcards' },
   },
   {
-    id: 'parley', name: '/parley', kind: 'proj', topic: 'bids', x: 89.5, y: 50.5,
+    id: 'parley', name: '/parley', kind: 'proj', topic: 'bids', x: 89, y: 50.5,
     title: 'Parley', line: 'voice agent · $2,400 → $2,250',
     org: 'AI voice negotiation agent',
     summary: "A voice agent that phones vendors and negotiates for you. Solo hackathon build.",
@@ -133,7 +133,7 @@ export const NODES: GraphNode[] = [
     layout: 'banner',
   },
   {
-    id: 'anchor', name: '/anchornotes', kind: 'proj', topic: 'notes', x: 89.5, y: 77.5,
+    id: 'anchor', name: '/anchornotes', kind: 'proj', topic: 'notes', x: 89, y: 77.5,
     title: 'AnchorNotes', line: 'Android · top 2 of 37 teams',
     org: 'Collaborative note-taking app',
     summary: "An Android notes app built around an original note-map view.",
@@ -144,7 +144,7 @@ export const NODES: GraphNode[] = [
     layout: 'banner',
   },
   {
-    id: 'shroom', name: '/shroom', kind: 'proj', topic: 'spice', x: 89.5, y: 91,
+    id: 'shroom', name: '/shroom', kind: 'proj', topic: 'spice', x: 89, y: 91,
     title: 'Shroom', line: 'ESP32 seasoning carousel',
     org: 'AI seasoning carousel',
     summary: "A spice carousel that picks a meal from what's on hand, then spins to the jar.",
