@@ -16,7 +16,6 @@ import { NODES } from '../data/nodes';
           <text class="e-label"><textPath href={`#ng-p-${n.id}`} startOffset="50%" text-anchor="middle">/{n.topic}</textPath></text>
         </g>
       ))}
-      <circle id="ng-pin" class="pin" r="5.5" />
     </svg>
 
     <div class="node center" data-id="center" style="--x:50%;--y:45%">
@@ -47,8 +46,7 @@ import { NODES } from '../data/nodes';
     position: relative; height: 780px; overflow: hidden; touch-action: pan-y;
     background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 22px 22px;
   }
-  .ng-edges { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
-  .pin { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+  .ng-edges { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   .e path { fill: none; stroke: var(--ink-faint); stroke-opacity: 0.55; stroke-width: 1.2; }
   .e circle { fill: var(--accent); }
   .e-role path { stroke: var(--accent); stroke-opacity: 0.45; }
@@ -111,13 +109,14 @@ import { NODES } from '../data/nodes';
     function layout() {
       if (!wide()) return;
       const b = board.getBoundingClientRect();
-      const ph = center.querySelector('.n-photo img')!.getBoundingClientRect();
-      const ccx = ph.left + ph.width / 2 - b.left, ccy = ph.top + ph.height * 0.3 - b.top; // the pin, on the photo
-      const pin = document.getElementById('ng-pin')!; pin.setAttribute('cx', ccx.toFixed(1)); pin.setAttribute('cy', ccy.toFixed(1));
+      const c = center.getBoundingClientRect();
+      const ccx = c.left + c.width / 2 - b.left, ccy = c.top + c.height / 2 - b.top;
       for (const g of Array.from(svg.querySelectorAll<SVGGElement>('.e'))) {
         const n = board.querySelector<HTMLElement>(`.node[data-id="${g.dataset.to}"]`)!;
         const r = n.getBoundingClientRect();
-        const [x1, y1] = anchor(r, b, ccx, ccy), [x2, y2] = [ccx, ccy];
+        const ncx = r.left + r.width / 2 - b.left, ncy = r.top + r.height / 2 - b.top;
+        // each wire runs border to border: it never crosses a node, least of all the photo
+        const [x1, y1] = anchor(r, b, ccx, ccy), [x2, y2] = anchor(c, b, ncx, ncy);
         // always draw left → right so the topic label reads upright
         const [ax, ay, bx, by, flip] = x1 <= x2 ? [x1, y1, x2, y2, false] : [x2, y2, x1, y1, true];
         const mx = (ax + bx) / 2;
