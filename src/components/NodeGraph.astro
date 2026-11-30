@@ -3,6 +3,8 @@
 // nodes around it, wired with topics that carry message pulses. Nodes drag;
 // clicking one opens it in the inspector (#/id). On phones it collapses to a plain list.
 import { NODES } from '../data/nodes';
+// personal nodes have no namespace box, so detection mode labels each one
+const DETECT: Record<string, [string, string]> = { status: ['status', '0.94'], education: ['education', '0.96'], visitor: ['visitor', '0.31'] };
 const GROUPS = [
   { kind: 'role', label: 'experience' },
   { kind: 'proj', label: 'projects' },
@@ -33,14 +35,14 @@ const GROUPS = [
     </div>
 
     <!-- namespaces: what each cluster represents -->
-    <div class="ns ns-role" aria-hidden="true"><span>/experience</span></div>
-    <div class="ns ns-proj" aria-hidden="true"><span>/projects</span></div>
+    <div class="ns ns-role" aria-hidden="true" data-detect="experience" data-conf="0.97"><span>/experience</span></div>
+    <div class="ns ns-proj" aria-hidden="true" data-detect="projects" data-conf="0.95"><span>/projects</span></div>
 
     {GROUPS.map((g) => (
       <>
-        <p class="ng-gh">{g.label}</p>
+        <p class="ng-gh" data-detect={g.label} data-conf={g.kind === 'role' ? '0.97' : g.kind === 'proj' ? '0.95' : '0.92'}>{g.label}</p>
         {NODES.filter((n) => n.kind === g.kind).map((n) => (
-          <a class={`node n-${n.kind}`} data-id={n.id} href={`#/${n.id}`} style={`--x:${n.x}%;--y:${n.y}%`}>
+          <a class={`node n-${n.kind}`} data-id={n.id} href={`#/${n.id}`} style={`--x:${n.x}%;--y:${n.y}%`} data-detect={n.kind === 'meta' ? DETECT[n.id]?.[0] : undefined} data-conf={n.kind === 'meta' ? DETECT[n.id]?.[1] : undefined}>
             <span class="n-head"><span class="n-port"></span>{n.name}</span>
             <span class="n-title">{n.title}</span>
             <span class="n-line">{n.line}</span>
