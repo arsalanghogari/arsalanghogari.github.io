@@ -17,7 +17,7 @@
   --accent-wash: rgba(27, 42, 232, 0.08);
   --good: #0a7d33;
   --good-dot: #13b34a;
-  --maxw: 1120px;
+  --maxw: 1408px;
   --maxw-prose: 720px;
 
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
@@ -315,7 +315,7 @@ html.js .io-reveal.in {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 45;
+  z-index: 29; /* under the sticky header (30), over the page */
 }
 .det-box {
   position: absolute;

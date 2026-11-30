@@ -6,7 +6,7 @@ const year = new Date().getFullYear();
 <footer id="contact" data-detect="contact" data-conf="0.93">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-idx">06</span>
+      <span class="sec-idx">03</span>
       <h2 class="sec-title">Contact Me</h2>
     </div>
     <div class="foot">
@@ -17,6 +17,7 @@ const year = new Date().getFullYear();
           <a href={SOCIAL.instagram} target="_blank" rel="noopener">Instagram</a>
           <a href={SOCIAL.linkedin} target="_blank" rel="noopener">LinkedIn</a>
           <a href={SOCIAL.resume} target="_blank" rel="noopener">Résumé</a>
+          <a href="#label" data-open-label>Label yourself</a>
         </div>
       </div>
       <div class="meta">
@@ -43,7 +44,8 @@ const year = new Date().getFullYear();
   .big {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+    font-size: clamp(1.15rem, 5.6vw, 2.6rem);
+    overflow-wrap: anywhere;
     letter-spacing: -0.02em;
     line-height: 1;
   }
@@ -59,6 +61,7 @@ const year = new Date().getFullYear();
   }
   .socials a { color: var(--ink-soft); text-decoration: none; transition: color 0.15s ease; }
   .socials a:hover { color: var(--accent); }
+  @media (max-width: 720px) { .socials { gap: 4px 20px; } .socials a { padding: 10px 0; } .big a { display: inline-block; padding: 8px 0; } }
   .meta { text-align: right; }
   .legal { font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-soft); }
   .built {
@@ -91,4 +94,8 @@ const year = new Date().getFullYear();
       window.dispatchEvent(new CustomEvent((b as HTMLElement).dataset.evt!))
     )
   );
+</script>
+
+<script>
+  document.querySelectorAll('[data-open-label]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('open-label')); }));
 </script>

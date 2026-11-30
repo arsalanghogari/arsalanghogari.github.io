@@ -1,17 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import RoleCard from '../components/RoleCard.astro';
 import MissionScene from '../components/MissionScene.astro';
-import RagPipeline from '../components/RagPipeline.astro';
-import FactorGraph from '../components/FactorGraph.astro';
-import LiveDetect from '../components/LiveDetect.astro';
-import ProjectViz from '../components/ProjectViz.astro';
-import Microfactory from '../components/Microfactory.astro';
-import { SITE, SOCIAL } from '../consts';
-import {
-  CURRENT_ROLES, TECHNICAL_PROJECTS,
-  TECH_SKILLS, EDUCATION,
-} from '../data/content';
+import NodeGraph from '../components/NodeGraph.astro';
+import NodeInspector from '../components/NodeInspector.astro';
+import { SOCIAL } from '../consts';
 ---
 
 <BaseLayout person={true}>
@@ -26,12 +18,12 @@ import {
       <div class="hero-grid">
         <div class="hero-text">
           <span class="eyebrow reveal">Computer Science + Business · USC</span>
-          <h1 class="display hero-title reveal">
+          <h1 class="display hero-title reveal" data-detect="headline" data-conf="0.97">
             Building <span class="accent">AI products</span>, autonomous <span class="accent">robots</span>, and software that <span class="accent">scales</span>.
           </h1>
           <p class="hero-tags reveal">Perception &nbsp;•&nbsp; SLAM &nbsp;•&nbsp; RAG &nbsp;•&nbsp; Systems</p>
           <div class="links reveal">
-            <a class="btn primary" href="#built">View Work</a>
+            <a class="btn primary" href="#about">View Work</a>
             <a class="btn" href={SOCIAL.resume} target="_blank" rel="noopener">Résumé ↗</a>
           </div>
         </div>
@@ -41,85 +33,14 @@ import {
   </section>
 
   <!-- 02 · ABOUT -->
-  <section id="about" class="sec" data-detect="about" data-conf="0.96">
+  <section id="about" class="sec" data-detect="node graph" data-conf="0.96">
     <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">02</span><h2 class="sec-title">About</h2></div>
-      <div class="about-grid io-reveal">
-      <div class="about-photo detect" data-detect="software engineer" data-conf="0.99">
-        <span class="tag">human 0.99</span>
-        <img src="/images/headshot.jpg" alt="Arsalan Ghogari" width="220" height="220" loading="lazy" />
-      </div>
-      <div class="prose about">
-        <p>
-          CS + Business at USC, specializing in AI applications. I build perception and autonomy for robots,
-          retrieval systems that ship to thousands of users, and the tooling around them.
-        </p>
-        <p>
-          Currently: software lead on an autonomous sub, AI engineer on an industry capstone, and owner of a
-          platform used by 20,000+ students. Looking for new-grad SWE roles, May 2027.
-        </p>
-      </div>
-      </div>
+      <div class="sec-head"><span class="sec-idx">02</span><h2 class="sec-title">About · click any node</h2></div>
+      <div class="io-reveal"><NodeGraph /></div>
     </div>
   </section>
 
-  <!-- 03 · WHAT I'VE BUILT -->
-  <section id="built" class="sec" data-detect="projects" data-conf="0.95">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">03</span><h2 class="sec-title">What I’ve Built</h2></div>
-
-      <p class="subhead">Projects</p>
-      <div class="grid">
-        {TECHNICAL_PROJECTS.map((p) => (
-          <a class="card io-reveal" href={p.href} target="_blank" rel="noopener">
-            <span class="ptop">
-              <span class="ptitle">{p.name}</span>
-              {p.status === 'live' && <span class="badge"><span class="dot">●</span> Live</span>}
-            </span>
-            <span class="psub">{p.subtitle}</span>
-            {p.viz === 'rag' && <RagPipeline />}
-            {p.viz === 'detect' && <LiveDetect />}
-            {p.viz === 'gtsam' && <FactorGraph />}
-            {p.viz === 'ptdrone' && <Microfactory />}
-            {p.viz && !['rag', 'gtsam', 'detect', 'ptdrone'].includes(p.viz) && <ProjectViz kind={p.viz} />}
-            <span class="pblurb">{p.blurb}</span>
-            <span class="ptech">{p.tech.join(' · ')}</span>
-          </a>
-        ))}
-      </div>
-      <div class="skills skills-block io-reveal">
-        {TECH_SKILLS.map((s) => <span class="chip">{s}</span>)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 · CURRENT EXPERIENCES -->
-  <section id="experience" class="sec" data-detect="experience.current" data-conf="0.97">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">04</span><h2 class="sec-title">Experience</h2></div>
-      <div class="roles"><span class="rail" aria-hidden="true"></span>
-        {CURRENT_ROLES.map((r) => <RoleCard role={r} />)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 · EDUCATION -->
-  <section id="education" class="sec" data-detect="education" data-conf="0.94">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">05</span><h2 class="sec-title">Education</h2></div>
-      <div class="edu io-reveal">
-        <div class="edu-main">
-          <h3 class="edu-school">{EDUCATION.school}</h3>
-          <p class="edu-degree">{EDUCATION.degree}</p>
-          <p class="edu-detail">{EDUCATION.detail}</p>
-          <p class="edu-exchange">{EDUCATION.exchange}</p>
-        </div>
-        <div class="edu-honors">
-          {EDUCATION.honors.map((h) => <span class="chip">{h}</span>)}
-        </div>
-      </div>
-    </div>
-  </section>
+  <NodeInspector />
 </BaseLayout>
 
 <style>
@@ -143,83 +64,21 @@ import {
   .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good-dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good-dot) 22%, transparent); }
   .status .sep { color: var(--line); }
   .mono-dim { color: var(--ink-faint); }
-  .hero-grid { display: grid; grid-template-columns: 1fr 520px; gap: 48px; align-items: center; }
+  .hero-grid { display: grid; grid-template-columns: 1fr minmax(0, 640px); gap: 56px; align-items: center; }
+  @media (max-width: 1240px) { .hero-grid { grid-template-columns: 1fr 520px; } }
   @media (max-width: 1040px) { .hero-grid { grid-template-columns: 1fr 440px; } }
   @media (max-width: 820px) {
     .hero-grid { grid-template-columns: 1fr; gap: 36px; }
     .status .mono-dim { display: none; }
     .hero .wrap { text-align: center; }
-    .hero-scene { order: -1; margin: 0 auto; width: 100%; max-width: 520px; }
+    .hero-scene { margin: 0 auto; width: 100%; max-width: 520px; }
     .hero-title { margin-inline: auto; }
     .links { justify-content: center; }
   }
   .eyebrow { display: block; margin-bottom: 20px; }
-  .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.7rem); max-width: 14ch; }
+  .hero-title { font-size: clamp(2.2rem, 4.6vw, 4.4rem); max-width: 14ch; }
   .hero-tags { font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.04em; color: var(--ink-soft); margin: 24px 0 0; text-transform: uppercase; }
   .links { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
   .hero-scene { position: relative; justify-self: end; width: 100%; }
-  .about-grid { display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: start; }
-  @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } .about-photo { width: 180px; } }
-  .about-photo { position: relative; width: 220px; }
-  .about-photo img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
 
-  /* roles (cards rendered by RoleCard.astro) */
-  /* timeline rail down the left; fills as you scroll, a node per role lights when reached */
-  .roles { display: flex; flex-direction: column; border-top: 1px solid var(--line); position: relative; padding-left: 28px; }
-  .roles::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--line); }
-  .roles .rail { position: absolute; left: 7px; top: 0; width: 2px; height: 0; background: var(--accent); transition: height 0.15s linear; }
-  .roles :global(.role) { position: relative; }
-  .roles :global(.role)::before { content: ""; position: absolute; left: -26px; top: 34px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line); transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
-  .roles :global(.role.reached)::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-wash); }
-  @media (max-width: 720px) { .roles { padding-left: 22px; } .roles::before, .roles .rail { left: 4px; } .roles :global(.role)::before { left: -23px; width: 10px; height: 10px; } }
-
-  /* technical project cards */
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); padding: 22px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease); }
-  .card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 0 -4px var(--accent-wash); }
-  .ptop { display: flex; align-items: center; gap: 10px; }
-  .ptitle { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.01em; flex: 1; }
-  .card:hover .ptitle { color: var(--accent); }
-  .psub { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
-  .pblurb { color: var(--ink-soft); font-size: 0.96rem; flex: 1; }
-  .ptech { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; color: var(--ink-soft); text-transform: uppercase; border-top: 1px dashed var(--line); padding-top: 10px; }
-  .badge { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--good); border: 1px solid var(--good); padding: 1px 6px; white-space: nowrap; }
-  .badge .dot { color: var(--good-dot); }
-  .skills-block { margin-top: 18px; }
-
-
-  /* education */
-  .edu { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 24px; }
-  .edu-school { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -0.02em; margin: 0; }
-  .edu-degree { margin: 10px 0 0; font-size: 1.1rem; }
-  .edu-detail { margin: 4px 0 0; color: var(--ink-soft); }
-  .edu-exchange { margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); }
-  .edu-honors { display: flex; flex-wrap: wrap; gap: 8px; max-width: 320px; justify-content: flex-end; }
-
-  .about p { margin: 0 0 16px; }
-  .about a {
-    color: var(--accent);
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-    transition: border-color 0.15s ease;
-  }
-  .about a:hover { border-bottom-color: var(--accent); }
 </style>
-
-<script>
-  // timeline rail: fill height follows the viewport's reading line (40% down); nodes light as it passes them
-  const lists = Array.from(document.querySelectorAll<HTMLElement>('.roles'));
-  const update = () => {
-    const line = window.innerHeight * 0.4;
-    for (const list of lists) {
-      const r = list.getBoundingClientRect();
-      const fill = Math.max(0, Math.min(r.height, line - r.top));
-      (list.querySelector('.rail') as HTMLElement).style.height = `${fill}px`;
-      list.querySelectorAll<HTMLElement>('.role').forEach((role) => role.classList.toggle('reached', role.getBoundingClientRect().top + 40 <= line));
-    }
-  };
-  let raf = 0;
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { update(); raf = 0; }); };
-  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); update();
-</script>

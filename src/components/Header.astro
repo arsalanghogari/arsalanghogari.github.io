@@ -4,7 +4,7 @@ import { NAV } from '../consts';
 
 <header>
   <div class="bar">
-    <a class="mark" href="#top"><img class="avatar" src="/images/avatar.jpg" alt="" width="26" height="26" /><b>AG</b>./arsalanghogari.com</a>
+    <a class="mark" href="#top"><img class="avatar" src="/images/avatar.jpg" alt="" width="26" height="26" /><b>AG</b><span class="mark-domain">./arsalanghogari.com</span></a>
 
     <nav id="nav">
       {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
@@ -84,7 +84,7 @@ import { NAV } from '../consts';
     transition: border-color 0.15s ease, color 0.15s ease;
   }
   .tool:hover { border-color: var(--accent); color: var(--accent); }
-  .tool-ico { font-weight: 700; letter-spacing: -0.05em; }
+  .tool-ico { font-weight: 700; letter-spacing: -0.05em; white-space: nowrap; }
   .cmdk-btn { padding: 4px 6px; }
   .cmdk-btn .kbd { pointer-events: none; }
 
@@ -102,7 +102,15 @@ import { NAV } from '../consts';
   @media (max-width: 860px) {
     nav { display: none; }
     .tool-tx { display: none; }
+    .tools { margin-left: auto; }
+    .tool, .menu-btn { min-width: 40px; min-height: 40px; justify-content: center; }
   }
+  @media (max-width: 560px) {
+    .bar { padding: 10px 16px; gap: 10px; }
+    .mark-domain { display: none; }
+  }
+  /* ⌘K is a keyboard shortcut; the menu covers navigation on touch */
+  @media (hover: none) { .cmdk-btn { display: none; } }
   @media (max-width: 860px) {
     .menu-btn { display: flex; }
     nav {
@@ -122,7 +130,7 @@ import { NAV } from '../consts';
       transition: transform 0.2s, opacity 0.2s;
     }
     nav.open { display: flex; transform: none; opacity: 1; pointer-events: auto; }
-    nav a { margin-left: 0; font-size: 0.95rem; padding: 6px 0; }
+    nav a { margin-left: 0; font-size: 0.95rem; padding: 11px 0; width: 100%; }
     .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
     .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
     .menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }

@@ -1,0 +1,215 @@
+---
+// "rqt_graph" of the site: Arsalan as the central node, roles and projects as
+// nodes around it, wired with topics that carry message pulses. Nodes drag;
+// clicking one opens it in the inspector (#/id). On phones it collapses to a plain list.
+import { NODES } from '../data/nodes';
+// personal nodes have no namespace box, so detection mode labels each one
+const DETECT: Record<string, [string, string]> = { status: ['status', '0.94'], education: ['education', '0.96'], visitor: ['visitor', '0.31'] };
+const GROUPS = [
+  { kind: 'role', label: 'experience' },
+  { kind: 'proj', label: 'projects' },
+  { kind: 'meta', label: 'about me' },
+] as const;
+---
+
+<div class="ng" id="ng">
+  <div class="ng-bar"><span class="ng-dot"></span>rqt_graph · /arsalan<span class="ng-hint">drag a node · click to inspect</span></div>
+  <div class="ng-board" id="ng-board">
+    <svg class="ng-edges" id="ng-edges" aria-hidden="true">
+      {NODES.map((n, i) => (
+        <g class={`e e-${n.kind}`} data-to={n.id}>
+          <path id={`ng-p-${n.id}`} d="" />
+          <circle r="3.2"><animateMotion dur={`${2.6 + (i % 4) * 0.5}s`} begin={`${(i * 0.37) % 2.4}s`} repeatCount="indefinite" keyPoints={n.kind === 'meta' ? '0;1' : '1;0'} keyTimes="0;1" calcMode="linear"><mpath href={`#ng-p-${n.id}`} /></animateMotion></circle>
+          <text class="e-label"><textPath href={`#ng-p-${n.id}`} startOffset="50%" text-anchor="middle">/{n.topic}</textPath></text>
+        </g>
+      ))}
+    </svg>
+
+    <div class="node center" data-id="center" style="--x:50%;--y:49%">
+      <div class="n-head"><span class="n-port"></span>/arsalan<span class="n-hz">30 Hz</span></div>
+      <div class="n-photo detect" data-detect="software engineer" data-conf="0.99">
+        <span class="tag">human 0.99</span>
+        <img src="/images/headshot.jpg" alt="Arsalan Ghogari" width="200" height="200" />
+      </div>
+      <p class="n-about">Perception and autonomy for robots, retrieval systems that ship, and the tooling around them.</p>
+    </div>
+
+    <!-- namespaces: what each cluster represents -->
+    <div class="ns ns-role" aria-hidden="true" data-detect="experience" data-conf="0.97"><span>/experience</span></div>
+    <div class="ns ns-proj" aria-hidden="true" data-detect="projects" data-conf="0.95"><span>/projects</span></div>
+
+    {GROUPS.map((g) => (
+      <>
+        <p class="ng-gh" data-detect={g.label} data-conf={g.kind === 'role' ? '0.97' : g.kind === 'proj' ? '0.95' : '0.92'}>{g.label}</p>
+        {NODES.filter((n) => n.kind === g.kind).map((n) => (
+          <a class={`node n-${n.kind}`} data-id={n.id} href={`#/${n.id}`} style={`--x:${n.x}%;--y:${n.y}%`} data-detect={n.kind === 'meta' ? DETECT[n.id]?.[0] : undefined} data-conf={n.kind === 'meta' ? DETECT[n.id]?.[1] : undefined}>
+            <span class="n-head"><span class="n-port"></span>{n.name}</span>
+            <span class="n-title">{n.title}</span>
+            <span class="n-line">{n.line}</span>
+          </a>
+        ))}
+      </>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ng { border: 1px solid var(--line); background: var(--panel); }
+  .ng-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .ng-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good-dot); }
+  .ng-hint { margin-left: auto; color: var(--ink-faint); }
+  .ng-board {
+    position: relative; height: 1080px; overflow: hidden; touch-action: pan-y;
+    background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 22px 22px;
+  }
+  .ng-edges { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  /* namespace boxes behind each cluster */
+  .ns { position: absolute; z-index: 0; border: 1px dashed var(--line); background: color-mix(in srgb, var(--paper) 55%, transparent); pointer-events: none; }
+  .ns span { position: absolute; left: 12px; top: 9px; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ns-role { left: 0.6%; top: 5.5%; width: 20.8%; height: 86.5%; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .ns-role span { color: var(--accent); }
+  .ns-proj { left: 78.6%; top: 1.5%; width: 20.8%; height: 97%; border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+  .ns-proj span { color: var(--good); }
+  .ng-gh { display: none; }
+  .e path { fill: none; stroke: var(--ink-faint); stroke-opacity: 0.55; stroke-width: 1.2; }
+  .e circle { fill: var(--accent); }
+  .e-role path { stroke: var(--accent); stroke-opacity: 0.45; }
+  .e-proj path { stroke: var(--good); stroke-opacity: 0.5; }
+  .e-proj circle { fill: var(--good); }
+  .e-meta path { stroke-dasharray: 4 4; }
+  .e-label { font-family: var(--font-mono); font-size: 13px; fill: var(--ink-faint); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
+
+  .node {
+    position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+    width: clamp(186px, 17.2%, 236px); display: flex; flex-direction: column; gap: 4px;
+    background: var(--paper); border: 1px solid var(--line); padding: 0 0 9px;
+    text-decoration: none; color: var(--ink); cursor: grab; user-select: none; -webkit-user-drag: none;
+    transition: box-shadow 0.18s var(--ease), border-color 0.18s;
+    z-index: 4;
+  }
+  .node:hover, .node.drag { border-color: var(--accent); box-shadow: 0 10px 0 -4px var(--accent-wash); z-index: 5; }
+  .node.drag { cursor: grabbing; }
+  .n-head { display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-bottom: 1px solid var(--line); background: var(--panel-2); font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--ink-soft); }
+  .n-port { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--paper); }
+  .n-proj .n-port { border-color: var(--good); }
+  .n-meta .n-port { border-color: var(--ink-faint); }
+  .n-hz { margin-left: auto; color: var(--good); }
+  .n-title { padding: 7px 11px 0; font-family: var(--font-display); font-weight: 600; font-size: 1.14rem; letter-spacing: -0.01em; line-height: 1.15; }
+  .n-line { padding: 0 11px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-soft); line-height: 1.4; }
+  .n-meta { border-style: dashed; }
+
+  .center { width: 300px; cursor: grab; z-index: 2; padding-bottom: 12px; }
+  .center:hover, .center.drag { z-index: 2; }
+  .n-photo { position: relative; margin: 18px auto 0; width: 204px; }
+  .n-photo img { display: block; width: 100%; height: auto; border: 1px solid var(--line); pointer-events: none; }
+  .n-about { margin: 14px 14px 0; font-size: 0.98rem; line-height: 1.4; color: var(--ink-soft); text-align: center; }
+
+  /* phones: no canvas to roam — a readable stack, photo first and centred */
+  @media (max-width: 900px) {
+    .ng-hint, .ns, .e-label { display: none; }
+    .ng-gh { display: block; grid-column: 1 / -1; margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    /* the middle gutter carries a trunk wire; each card gets a branch off it */
+    .ng-board { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 34px; padding: 16px 14px; background-image: none; }
+    .node { position: relative; left: auto; top: auto; transform: none; width: auto; cursor: pointer; z-index: 2; }
+    .ng-gh { position: relative; z-index: 2; }
+    .center { grid-column: 1 / -1; justify-self: center; width: min(280px, 100%); cursor: default; }
+  }
+  /* one column: the trunk runs down the left edge instead */
+  @media (max-width: 480px) { .ng-board { grid-template-columns: 1fr; padding-left: 36px; } }
+  @media (prefers-reduced-motion: reduce) { .e circle { display: none; } }
+</style>
+
+<script>
+  (() => {
+    const board = document.getElementById('ng-board')!;
+    const svg = document.getElementById('ng-edges')!;
+    const nodes = Array.from(board.querySelectorAll<HTMLElement>('.node'));
+    const center = board.querySelector<HTMLElement>('.center')!;
+    const wide = () => matchMedia('(min-width: 901px)').matches;
+
+    // edge = smooth curve from the node's centre to the centre node, trimmed to each box's edge
+    function anchor(r: DOMRect, b: DOMRect, tx: number, ty: number) {
+      const cx = r.left + r.width / 2 - b.left, cy = r.top + r.height / 2 - b.top;
+      const dx = tx - cx, dy = ty - cy;
+      const k = Math.min((r.width / 2) / Math.abs(dx || 1e-6), (r.height / 2) / Math.abs(dy || 1e-6));
+      return [cx + dx * k, cy + dy * k];
+    }
+    // Stacked view: a trunk runs down from /arsalan (through the middle gutter in two
+    // columns, down the left edge in one) and every card hangs off it on a short branch.
+    function layoutStacked() {
+      const b = board.getBoundingClientRect(), c = center.getBoundingClientRect();
+      const first = nodes.find((n) => n !== center)!.getBoundingClientRect();
+      const oneCol = first.width > b.width * 0.7;
+      const tx = oneCol ? 18 : b.width / 2;
+      const R = 8;
+      for (const g of Array.from(svg.querySelectorAll<SVGGElement>('.e'))) {
+        const n = board.querySelector<HTMLElement>(`.node[data-id="${g.dataset.to}"]`)!;
+        const r = n.getBoundingClientRect();
+        const ny = r.top + r.height / 2 - b.top;
+        const left = r.left + r.width / 2 - b.left < tx;          // card sits left of the trunk
+        const ex = (left ? r.right : r.left) - b.left;             // the card edge facing the trunk
+        const dir = ex > tx ? 1 : -1;
+        // start: straight down from the centre node (two columns), or out of its left side (one column)
+        const start = oneCol
+          ? `M${(c.left - b.left).toFixed(1)},${(c.top + c.height / 2 - b.top).toFixed(1)} L${tx + R},${(c.top + c.height / 2 - b.top).toFixed(1)} Q${tx},${(c.top + c.height / 2 - b.top).toFixed(1)} ${tx},${(c.top + c.height / 2 - b.top + R).toFixed(1)}`
+          : `M${tx},${(c.bottom - b.top).toFixed(1)}`;
+        g.querySelector('path')!.setAttribute('d', `${start} L${tx},${(ny - R).toFixed(1)} Q${tx},${ny.toFixed(1)} ${tx + dir * R},${ny.toFixed(1)} L${ex.toFixed(1)},${ny.toFixed(1)}`);
+        // the path runs centre → card; inputs (roles, projects) flow back up it
+        g.querySelector('animateMotion')!.setAttribute('keyPoints', n.classList.contains('n-meta') ? '0;1' : '1;0');
+      }
+    }
+    function layout() {
+      if (!wide()) { layoutStacked(); return; }
+      const b = board.getBoundingClientRect();
+      const c = center.getBoundingClientRect();
+      const ccx = c.left + c.width / 2 - b.left, ccy = c.top + c.height / 2 - b.top;
+      for (const g of Array.from(svg.querySelectorAll<SVGGElement>('.e'))) {
+        const n = board.querySelector<HTMLElement>(`.node[data-id="${g.dataset.to}"]`)!;
+        const r = n.getBoundingClientRect();
+        const ncx = r.left + r.width / 2 - b.left, ncy = r.top + r.height / 2 - b.top;
+        // each wire runs border to border: it never crosses a node, least of all the photo
+        const [x1, y1] = anchor(r, b, ccx, ccy), [x2, y2] = anchor(c, b, ncx, ncy);
+        // always draw left → right so the topic label reads upright
+        const [ax, ay, bx, by, flip] = x1 <= x2 ? [x1, y1, x2, y2, false] : [x2, y2, x1, y1, true];
+        const mx = (ax + bx) / 2;
+        g.querySelector('path')!.setAttribute('d', `M${ax.toFixed(1)},${ay.toFixed(1)} C${mx.toFixed(1)},${ay.toFixed(1)} ${mx.toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`);
+        g.classList.toggle('flip', flip);
+        const am = g.querySelector('animateMotion')!;
+        // pulses flow toward the centre for inputs (roles, projects), away from it for meta nodes
+        const inward = !n.classList.contains('n-meta');
+        am.setAttribute('keyPoints', (inward ? !flip : flip) ? '0;1' : '1;0');
+      }
+    }
+
+    // drag (mouse / pen / touch on wide screens); a real drag suppresses the click-through
+    for (const n of nodes) {
+      let start: { x: number; y: number; l: number; t: number } | null = null, moved = false;
+      n.addEventListener('pointerdown', (e) => {
+        if (!wide() || e.button !== 0) return;
+        const b = board.getBoundingClientRect(), r = n.getBoundingClientRect();
+        start = { x: e.clientX, y: e.clientY, l: r.left + r.width / 2 - b.left, t: r.top + r.height / 2 - b.top };
+        moved = false; n.setPointerCapture(e.pointerId);
+      });
+      n.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (!moved && Math.hypot(dx, dy) < 5) return;
+        moved = true; n.classList.add('drag');
+        const b = board.getBoundingClientRect(), r = n.getBoundingClientRect();
+        const x = Math.max(r.width / 2, Math.min(b.width - r.width / 2, start.l + dx));
+        const y = Math.max(r.height / 2, Math.min(b.height - r.height / 2, start.t + dy));
+        n.style.setProperty('--x', `${(x / b.width) * 100}%`); n.style.setProperty('--y', `${(y / b.height) * 100}%`);
+        layout();
+      });
+      const end = () => { start = null; n.classList.remove('drag'); };
+      n.addEventListener('pointerup', end); n.addEventListener('pointercancel', end);
+      n.addEventListener('click', (e) => {
+        if (moved) { e.preventDefault(); moved = false; }
+      });
+      n.addEventListener('dragstart', (e) => e.preventDefault());
+    }
+    new ResizeObserver(layout).observe(board);
+    window.addEventListener('load', layout);
+    layout();
+  })();
+</script>
