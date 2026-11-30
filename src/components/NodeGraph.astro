@@ -53,10 +53,6 @@ const GROUPS = [
 
 <style>
   .ng { border: 1px solid var(--line); background: var(--panel); }
-  /* on wide screens the board breaks out of the text column so the graph has room to breathe */
-  @media (min-width: 901px) {
-    .ng { --w: min(1360px, calc(100vw - 32px)); width: var(--w); margin-inline: calc((100% - var(--w)) / 2); }
-  }
   .ng-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
   .ng-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good-dot); }
   .ng-hint { margin-left: auto; color: var(--ink-faint); }
