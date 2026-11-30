@@ -11,7 +11,7 @@ export const SITE = {
   ogImage: '/headshot.jpg',
   // Google Apps Script web-app URL that appends visitor labels to your sheet (setup: scripts/visitor-labels.gs).
   // Empty = the dialog shows only the class picker and nothing is sent.
-  labelEndpoint: '',
+  labelEndpoint: 'https://script.google.com/macros/s/AKfycbwQQdaWy4ZsJPYW5HMsYzj2n83q0yQBH16HC8ynhLOXchQNb1Eb0szAD8cztsdytKrC/exec',
 };
 
 export const SOCIAL = {
