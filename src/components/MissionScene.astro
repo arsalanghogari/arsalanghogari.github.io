@@ -20,7 +20,7 @@ const MODES = [
 ];
 ---
 
-<figure class="scene" id="scene" data-mode="perception">
+<figure class="scene" id="scene" data-mode="perception" data-detect="mission · gate pass" data-conf="0.98">
   <span class="scene-tag"><span class="scene-dot"></span>illustrative simulation · barracuda auv</span>
   <script type="application/json" id="scene-run" set:html={JSON.stringify(offsets)} />
   <canvas id="scene-canvas" aria-label="Animated isometric simulation of an autonomous underwater vehicle detecting props, building a map, and planning a path" role="img"></canvas>
@@ -160,6 +160,9 @@ const MODES = [
 
     // ---- state
     const MODE_OF_TASK = ['perception', 'slam', 'planning'];
+    // what detection mode calls the scene, per task
+    const TASK_LABEL = [['mission · gate pass', '0.98'], ['mission · slalom run', '0.96'], ['mission · bin drop', '0.97']];
+    let lastTask = -1;
     let mode = 'perception';
     let pinned = false;
     let paused = false;
@@ -415,7 +418,9 @@ const MODES = [
           const [tx, ty] = estAt(p, k); const e = lmEst[p.id]; e[0] += (tx - e[0]) * dt * 2.5; e[1] += (ty - e[1]) * dt * 2.5;
         }
         jitterT += dt; if (jitterT > 0.3) { jitterT = 0; for (const p of props) confJ[p.id] = (Math.random() - 0.5) * 0.06; }
-        if (!pinned) setMode(MODE_OF_TASK[taskOf[segAt(dist).i]]);
+        const task = taskOf[segAt(dist).i];
+        if (task !== lastTask) { lastTask = task; root.dataset.detect = TASK_LABEL[task][0]; root.dataset.conf = TASK_LABEL[task][1]; }
+        if (!pinned) setMode(MODE_OF_TASK[task]);
       }
       for (let i = wash.length - 1; i >= 0; i--) { const b = wash[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.z += 0.25 * dt; b.vx *= 0.94; b.vy *= 0.94; b.life -= dt * 1.4; if (b.life <= 0) wash.splice(i, 1); }
       draw(now / 1000);

@@ -10,6 +10,7 @@
     let on = false;
     let layer: HTMLDivElement | null = null;
     let tracked: { el: Element; box: HTMLDivElement }[] = [];
+    let watchers: MutationObserver[] = [];
     let raf = 0;
 
     const targets = () => Array.from(document.querySelectorAll('[data-detect]'));
@@ -23,9 +24,12 @@
         box.className = 'det-box';
         const label = document.createElement('span');
         label.className = 'det-label';
-        const name = el.getAttribute('data-detect') || 'object';
-        const conf = el.getAttribute('data-conf') || '0.95';
-        label.textContent = `${name} ${conf}`;
+        const write = () => { label.textContent = `${el.getAttribute('data-detect') || 'object'} ${el.getAttribute('data-conf') || '0.95'}`; };
+        write();
+        // a target can relabel itself (the mission scene names the task it's on)
+        const mo = new MutationObserver(write);
+        mo.observe(el, { attributes: true, attributeFilter: ['data-detect', 'data-conf'] });
+        watchers.push(mo);
         box.appendChild(label);
         layer!.appendChild(box);
         return { el, box };
@@ -68,6 +72,7 @@
       document.body.classList.remove('detecting');
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      watchers.forEach((m) => m.disconnect()); watchers = [];
       layer?.remove();
       layer = null;
       tracked = [];
