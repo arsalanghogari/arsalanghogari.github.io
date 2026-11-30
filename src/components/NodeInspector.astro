@@ -112,6 +112,9 @@ const ext = (href: string) => /^https?:/.test(href);
   .sheet.banner { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .sheet.banner .data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; align-items: start; }
   .sheet.banner .d-list { margin-top: 0; }
+  /* the banner shrinks with the window so the whole popup fits without scrolling:
+     popup is 90dvh; the bar, padding, and text below take up to about 400px; diagrams are 2.6:1 */
+  .sheet.banner .art { width: min(100%, max(360px, (90dvh - 400px) * 2.6)); margin-inline: auto; }
   .sheet[hidden] { display: none; }
   .art { min-width: 0; }
   .art > :global(*) { margin-top: 0; margin-bottom: 0; }
