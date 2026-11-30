@@ -106,13 +106,16 @@ const GROUPS = [
 
   /* phones: no canvas to roam — a readable stack, photo first and centred */
   @media (max-width: 900px) {
-    .ng-hint, .ng-edges, .ns { display: none; }
+    .ng-hint, .ns, .e-label { display: none; }
     .ng-gh { display: block; grid-column: 1 / -1; margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
-    .ng-board { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; background-image: none; }
-    .node { position: static; transform: none; width: auto; cursor: pointer; }
+    /* the middle gutter carries a trunk wire; each card gets a branch off it */
+    .ng-board { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 34px; padding: 16px 14px; background-image: none; }
+    .node { position: relative; left: auto; top: auto; transform: none; width: auto; cursor: pointer; z-index: 2; }
+    .ng-gh { position: relative; z-index: 2; }
     .center { grid-column: 1 / -1; justify-self: center; width: min(280px, 100%); cursor: default; }
   }
-  @media (max-width: 480px) { .ng-board { grid-template-columns: 1fr; } }
+  /* one column: the trunk runs down the left edge instead */
+  @media (max-width: 480px) { .ng-board { grid-template-columns: 1fr; padding-left: 36px; } }
   @media (prefers-reduced-motion: reduce) { .e circle { display: none; } }
 </style>
 
@@ -131,8 +134,32 @@ const GROUPS = [
       const k = Math.min((r.width / 2) / Math.abs(dx || 1e-6), (r.height / 2) / Math.abs(dy || 1e-6));
       return [cx + dx * k, cy + dy * k];
     }
+    // Stacked view: a trunk runs down from /arsalan (through the middle gutter in two
+    // columns, down the left edge in one) and every card hangs off it on a short branch.
+    function layoutStacked() {
+      const b = board.getBoundingClientRect(), c = center.getBoundingClientRect();
+      const first = nodes.find((n) => n !== center)!.getBoundingClientRect();
+      const oneCol = first.width > b.width * 0.7;
+      const tx = oneCol ? 18 : b.width / 2;
+      const R = 8;
+      for (const g of Array.from(svg.querySelectorAll<SVGGElement>('.e'))) {
+        const n = board.querySelector<HTMLElement>(`.node[data-id="${g.dataset.to}"]`)!;
+        const r = n.getBoundingClientRect();
+        const ny = r.top + r.height / 2 - b.top;
+        const left = r.left + r.width / 2 - b.left < tx;          // card sits left of the trunk
+        const ex = (left ? r.right : r.left) - b.left;             // the card edge facing the trunk
+        const dir = ex > tx ? 1 : -1;
+        // start: straight down from the centre node (two columns), or out of its left side (one column)
+        const start = oneCol
+          ? `M${(c.left - b.left).toFixed(1)},${(c.top + c.height / 2 - b.top).toFixed(1)} L${tx + R},${(c.top + c.height / 2 - b.top).toFixed(1)} Q${tx},${(c.top + c.height / 2 - b.top).toFixed(1)} ${tx},${(c.top + c.height / 2 - b.top + R).toFixed(1)}`
+          : `M${tx},${(c.bottom - b.top).toFixed(1)}`;
+        g.querySelector('path')!.setAttribute('d', `${start} L${tx},${(ny - R).toFixed(1)} Q${tx},${ny.toFixed(1)} ${tx + dir * R},${ny.toFixed(1)} L${ex.toFixed(1)},${ny.toFixed(1)}`);
+        // the path runs centre → card; inputs (roles, projects) flow back up it
+        g.querySelector('animateMotion')!.setAttribute('keyPoints', n.classList.contains('n-meta') ? '0;1' : '1;0');
+      }
+    }
     function layout() {
-      if (!wide()) return;
+      if (!wide()) { layoutStacked(); return; }
       const b = board.getBoundingClientRect();
       const c = center.getBoundingClientRect();
       const ccx = c.left + c.width / 2 - b.left, ccy = c.top + c.height / 2 - b.top;
