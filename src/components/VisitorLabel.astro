@@ -20,6 +20,47 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
         <svg viewBox="0 0 160 190">
           <rect width="160" height="190" fill="var(--panel-2)" />
           <g fill="var(--line)"><circle cx="80" cy="70" r="30" /><path d="M24,190 C24,132 54,112 80,112 C106,112 136,132 136,190 Z" /></g>
+
+          <!-- one character per class, drawn over the silhouette; only the chosen one shows -->
+          <g class="av av-recruiter">
+            <!-- collar, tie, and a briefcase -->
+            <path class="ln" d="M64,116 L80,132 L96,116" />
+            <path class="fill-a" d="M80,130 L74,140 L80,172 L86,140 Z" />
+            <rect class="fill-i" x="100" y="150" width="40" height="28" rx="3" />
+            <path class="ln" d="M112,150 v-7 h16 v7" />
+            <path class="ln-p" d="M100,162 h40" />
+            <path class="ln" d="M68,64 q4,-4 8,0 M84,64 q4,-4 8,0" />
+            <path class="ln" d="M70,82 q10,7 20,0" />
+          </g>
+          <g class="av av-engineer">
+            <!-- glasses, headphones, and a laptop -->
+            <path class="ln-thick" d="M48,72 C48,28 112,28 112,72" />
+            <rect class="fill-i" x="42" y="62" width="11" height="22" rx="4" /><rect class="fill-i" x="107" y="62" width="11" height="22" rx="4" />
+            <rect class="glass" x="62" y="62" width="15" height="12" rx="2" /><rect class="glass" x="83" y="62" width="15" height="12" rx="2" />
+            <path class="ln" d="M77,67 h6" />
+            <path class="ln" d="M73,86 h14" />
+            <rect class="fill-i" x="46" y="144" width="68" height="40" rx="3" />
+            <text class="code" x="80" y="169" text-anchor="middle">&lt;/&gt;</text>
+          </g>
+          <g class="av av-friend">
+            <!-- a grin and a wave -->
+            <circle class="dot" cx="70" cy="66" r="3" /><circle class="dot" cx="90" cy="66" r="3" />
+            <path class="ln-thick" d="M66,78 q14,14 28,0" />
+            <g class="wave">
+              <path class="ln-arm" d="M124,150 L138,106" />
+              <circle class="fill-l" cx="140" cy="98" r="10" />
+              <path class="ln-a" d="M150,82 l5,-6 M156,96 l8,-2 M144,78 l1,-8" />
+            </g>
+          </g>
+          <g class="av av-just-looking">
+            <!-- binoculars -->
+            <path class="ln" d="M52,54 L62,60 M108,54 L98,60" />
+            <rect class="fill-i" x="56" y="56" width="22" height="26" rx="6" /><rect class="fill-i" x="82" y="56" width="22" height="26" rx="6" />
+            <rect class="fill-i" x="76" y="62" width="8" height="8" />
+            <circle class="lens" cx="67" cy="72" r="7" /><circle class="lens" cx="93" cy="72" r="7" />
+            <circle class="glint" cx="64" cy="69" r="2" /><circle class="glint" cx="90" cy="69" r="2" />
+            <path class="ln" d="M74,96 h12" />
+          </g>
         </svg>
         <div class="vl-box"><span class="vl-box-tag" id="vl-tag">unknown 0.31</span></div>
         <div class="vl-scan"></div>
@@ -67,6 +108,24 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
   .vl-body { display: grid; grid-template-columns: 180px 1fr; gap: 22px; padding: 20px; }
   .vl-sample { position: relative; align-self: start; border: 1px solid var(--line); overflow: hidden; }
   .vl-sample svg { display: block; width: 100%; height: auto; }
+  /* class characters: hidden until that class is picked, then pop in */
+  .av { opacity: 0; transform: translateY(6px) scale(0.96); transform-origin: 80px 95px; transition: opacity 0.25s var(--ease), transform 0.3s var(--ease); }
+  .vl[data-cls="recruiter"] .av-recruiter, .vl[data-cls="engineer"] .av-engineer, .vl[data-cls="friend"] .av-friend, .vl[data-cls="just-looking"] .av-just-looking { opacity: 1; transform: none; }
+  .av :is(.ln, .ln-p, .ln-thick, .ln-arm, .ln-a) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .av .ln-thick { stroke-width: 3.5; }
+  .av .ln-p { stroke: var(--paper); stroke-width: 1.5; }
+  .av .ln-arm { stroke: var(--line); stroke-width: 15; }
+  .av .ln-a { stroke: var(--accent); }
+  .av .fill-a { fill: var(--accent); }
+  .av .fill-i { fill: var(--ink); }
+  .av .fill-l { fill: var(--line); stroke: var(--ink); stroke-width: 2; }
+  .av .dot { fill: var(--ink); }
+  .av .glass { fill: color-mix(in srgb, var(--accent) 18%, var(--paper)); stroke: var(--ink); stroke-width: 2; }
+  .av .lens { fill: var(--accent); }
+  .av .glint { fill: #fff; opacity: 0.8; }
+  .av .code { font-family: var(--font-mono); font-size: 15px; font-weight: 700; fill: var(--good-dot); }
+  .vl[data-cls="friend"] .wave { transform-origin: 124px 150px; animation: vl-wave 0.9s ease-in-out 3; }
+  @keyframes vl-wave { 50% { transform: rotate(-14deg); } }
   .vl-box { position: absolute; left: 18%; right: 18%; top: 16%; bottom: 8%; border: 1.5px solid var(--accent); transition: border-color 0.2s; }
   .vl-box-tag { position: absolute; left: -1.5px; top: 0; transform: translateY(-100%); background: var(--accent); color: #fff; font-family: var(--font-mono); font-size: 0.58rem; padding: 2px 6px; white-space: nowrap; transition: background 0.2s; }
   .vl.labeled .vl-box { border-color: var(--good); }
@@ -103,7 +162,7 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
     .vl-title { font-size: 1.4rem; }
     .vl-actions { justify-content: space-between; }
   }
-  @media (prefers-reduced-motion: reduce) { .vl[open], .vl-dot, .vl-scan { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .vl[open], .vl-dot, .vl-scan, .vl .wave { animation: none !important; } .av { transition: none; } }
 </style>
 
 <script>
@@ -124,6 +183,7 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
       if (t.name !== 'cls') return;
       tag.textContent = `${t.value} 0.99`;
       dlg.classList.add('labeled');
+      dlg.dataset.cls = t.value.replace(/\s+/g, '-'); // shows that class's character
     });
 
     form.addEventListener('submit', (e) => {
