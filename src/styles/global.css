@@ -315,7 +315,7 @@ html.js .io-reveal.in {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 45;
+  z-index: 29; /* under the sticky header (30), over the page */
 }
 .det-box {
   position: absolute;
