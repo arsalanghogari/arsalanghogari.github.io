@@ -9,6 +9,8 @@ export const SITE = {
   tagline: 'Building AI products, autonomous robots, and software that scales.',
   email: 'arsalan.m.ghogari@gmail.com',
   ogImage: '/headshot.jpg',
+  // Where visitor labels are POSTed as JSON (a form endpoint you control). Empty = nothing is sent.
+  labelEndpoint: '',
 };
 
 export const SOCIAL = {
@@ -20,9 +22,9 @@ export const SOCIAL = {
 
 // In-page section anchors used by the header nav + command palette.
 export const NAV = [
-  { href: '#about', label: 'about' },
-  { href: '#built', label: 'built' },
-  { href: '#experience', label: 'experience' },
-  { href: '#education', label: 'education' },
+  { href: '#about', label: 'graph' },
+  { href: '#/perception', label: 'perception' },
+  { href: '#/robosub', label: 'robosub' },
+  { href: '#/askusg', label: 'ask usg' },
   { href: '#contact', label: 'contact' },
 ];

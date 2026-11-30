@@ -1,14 +1,15 @@
 ---
 // First-visit "label this sample" dialog: the site's classifier can't place the
 // visitor and asks them to annotate themselves. Opens once (remembered in
-// localStorage), and again from the /visitor node or the footer. No backend:
-// submitting composes an email.
+// localStorage), and again from the /visitor node or the footer. Submitting
+// POSTs the label to SITE.labelEndpoint in the background; the visitor never
+// leaves the page.
 import { SITE } from '../consts';
 const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
 ---
 
 <dialog class="vl" id="vl" aria-labelledby="vl-title">
-  <form method="dialog" class="vl-card" id="vl-form" data-email={SITE.email}>
+  <form method="dialog" class="vl-card" id="vl-form" data-endpoint={SITE.labelEndpoint}>
     <div class="vl-bar">
       <span class="vl-dot"></span><span>annotate · visitor_<span id="vl-id">0000</span>.jpg</span>
       <button class="vl-x" type="submit" value="skip" aria-label="Close">×</button>
@@ -44,7 +45,8 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
           <button class="vl-skip" type="submit" value="skip">skip · stay unlabeled</button>
           <button class="btn primary vl-send" type="submit" value="send">submit label →</button>
         </div>
-        <p class="vl-fine">Opens your mail app with the label filled in. Nothing is sent without you.</p>
+        <p class="vl-fine">Goes to Arsalan and nowhere else.</p>
+        <p class="vl-done" id="vl-done" hidden>label saved ✓ added to the training set</p>
       </div>
     </div>
   </form>
@@ -92,6 +94,7 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
   .vl-skip { background: none; border: 0; padding: 10px 0; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .vl-skip:hover { color: var(--accent); }
   .vl-send { cursor: pointer; }
+  .vl-done { margin: 12px 0 0; font-family: var(--font-mono); font-size: 0.78rem; color: var(--good); text-align: right; }
   .vl-fine { margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.58rem; color: var(--ink-faint); text-align: right; }
 
   @media (max-width: 560px) {
@@ -129,9 +132,15 @@ const CLASSES = ['recruiter', 'engineer', 'friend', 'just looking'];
       const cls = String(d.get('cls') || '');
       write(cls || 'skipped');
       if (how !== 'send') return; // dialog closes itself
-      const lines = [`class: ${cls || 'unlabeled'}`, d.get('name') && `name: ${d.get('name')}`, d.get('email') && `reply to: ${d.get('email')}`, '', String(d.get('note') || '')].filter((l) => l !== null && l !== false && l !== undefined);
-      const url = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`New label: ${cls || 'visitor'}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
-      window.location.href = url;
+      e.preventDefault();
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        const payload = { class: cls || 'unlabeled', name: String(d.get('name') || ''), email: String(d.get('email') || ''), note: String(d.get('note') || ''), page: location.pathname, at: new Date().toISOString() };
+        // fire and forget: a failed log must never bother the visitor
+        fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
+      }
+      document.getElementById('vl-done')!.hidden = false;
+      setTimeout(() => dlg.close(), 1100);
     });
     // click on the backdrop closes
     dlg.addEventListener('click', (e) => { if (e.target === dlg) { write(read() || 'skipped'); dlg.close(); } });

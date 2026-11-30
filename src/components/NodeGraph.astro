@@ -1,43 +1,25 @@
 ---
 // "rqt_graph" of the site: Arsalan as the central node, roles and projects as
 // nodes around it, wired with topics that carry message pulses. Nodes drag;
-// clicking one jumps to its section. On phones it collapses to a plain list.
-interface N { id: string; name: string; title: string; line: string; href: string; x: number; y: number; kind: 'role' | 'proj' | 'meta' }
-const NODES: N[] = [
-  { id: 'robosub', name: '/robosub', title: 'Software Lead', line: 'AUV autonomy · 5–10 engineers', href: '#experience', x: 11, y: 17, kind: 'role' },
-  { id: 'usg', name: '/usg', title: 'Director, Digital Strategy', line: 'platform for 20,000+ students', href: '#experience', x: 31, y: 10, kind: 'role' },
-  { id: 'status', name: '/status', title: 'Seeking new-grad SWE', line: 'graduating May 2027 · Los Angeles', href: '#contact', x: 51, y: 8, kind: 'meta' },
-  { id: 'mesa', name: '/mesa_u', title: 'Web Lead', line: 'full site redesign', href: '#experience', x: 70, y: 10, kind: 'role' },
-  { id: 'perception', name: '/perception', title: 'Detection', line: 'mAP 0.40 → 0.90 · runs live below', href: '#built', x: 89, y: 17, kind: 'proj' },
-  { id: 'ptdrone', name: '/ptdrone', title: 'Software Lead', line: 'capstone · team of 5 · Blender', href: '#experience', x: 10, y: 47, kind: 'role' },
-  { id: 'localization', name: '/localization', title: 'GTSAM SLAM', line: 'every landmark < 0.3 m', href: '#built', x: 90, y: 45, kind: 'proj' },
-  { id: 'icp', name: '/usc_icp', title: 'AI Engineer', line: 'construction client · NDA', href: '#experience', x: 11, y: 76, kind: 'role' },
-  { id: 'askusg', name: '/ask_usg', title: 'Production RAG', line: 'answers 83% → 95% · TTFT 0.5 s', href: '#built', x: 89, y: 73, kind: 'proj' },
-  { id: 'education', name: '/education', title: 'USC · CS + Business', line: '3.9 GPA · minor in AI applications', href: '#education', x: 30, y: 90, kind: 'meta' },
-  { id: 'hello', name: '/visitor', title: 'And you are…?', line: 'label yourself →', href: '#label', x: 50, y: 88, kind: 'meta' },
-  { id: 'parley', name: '/parley', title: 'Voice negotiation agent', line: '$2,400 → $2,250 · 41 tests', href: '#built', x: 70, y: 90, kind: 'proj' },
-];
-// topic carried on each edge into (or out of) the centre node
-const TOPIC: Record<string, string> = {
-  robosub: 'leads', usg: 'owns', status: 'state', mesa: 'designs', perception: 'detections', ptdrone: 'leads',
-  localization: 'pose', icp: 'builds', askusg: 'answers', education: 'tf', hello: 'handshake', parley: 'bids',
-};
+// clicking one opens it in the inspector (#/id). On phones it collapses to a plain list.
+import { NODES } from '../data/nodes';
 ---
 
 <div class="ng" id="ng">
-  <div class="ng-bar"><span class="ng-dot"></span>rqt_graph · /arsalan<span class="ng-hint">drag a node · click to jump</span></div>
+  <div class="ng-bar"><span class="ng-dot"></span>rqt_graph · /arsalan<span class="ng-hint">drag a node · click to inspect</span></div>
   <div class="ng-board" id="ng-board">
     <svg class="ng-edges" id="ng-edges" aria-hidden="true">
       {NODES.map((n, i) => (
         <g class={`e e-${n.kind}`} data-to={n.id}>
           <path id={`ng-p-${n.id}`} d="" />
           <circle r="3.2"><animateMotion dur={`${2.6 + (i % 4) * 0.5}s`} begin={`${(i * 0.37) % 2.4}s`} repeatCount="indefinite" keyPoints={n.kind === 'meta' ? '0;1' : '1;0'} keyTimes="0;1" calcMode="linear"><mpath href={`#ng-p-${n.id}`} /></animateMotion></circle>
-          <text class="e-label"><textPath href={`#ng-p-${n.id}`} startOffset="50%" text-anchor="middle">/{TOPIC[n.id]}</textPath></text>
+          <text class="e-label"><textPath href={`#ng-p-${n.id}`} startOffset="50%" text-anchor="middle">/{n.topic}</textPath></text>
         </g>
       ))}
+      <circle id="ng-pin" class="pin" r="5.5" />
     </svg>
 
-    <div class="node center" data-id="center" style="--x:50%;--y:48%">
+    <div class="node center" data-id="center" style="--x:50%;--y:45%">
       <div class="n-head"><span class="n-port"></span>/arsalan<span class="n-hz">30 Hz</span></div>
       <div class="n-photo detect" data-detect="software engineer" data-conf="0.99">
         <span class="tag">human 0.99</span>
@@ -47,7 +29,7 @@ const TOPIC: Record<string, string> = {
     </div>
 
     {NODES.map((n) => (
-      <a class={`node n-${n.kind}`} data-id={n.id} href={n.href} style={`--x:${n.x}%;--y:${n.y}%`}>
+      <a class={`node n-${n.kind}`} data-id={n.id} href={`#/${n.id}`} style={`--x:${n.x}%;--y:${n.y}%`}>
         <span class="n-head"><span class="n-port"></span>{n.name}</span>
         <span class="n-title">{n.title}</span>
         <span class="n-line">{n.line}</span>
@@ -62,10 +44,11 @@ const TOPIC: Record<string, string> = {
   .ng-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good-dot); }
   .ng-hint { margin-left: auto; color: var(--ink-faint); }
   .ng-board {
-    position: relative; height: 660px; overflow: hidden; touch-action: pan-y;
+    position: relative; height: 780px; overflow: hidden; touch-action: pan-y;
     background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 22px 22px;
   }
-  .ng-edges { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ng-edges { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+  .pin { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
   .e path { fill: none; stroke: var(--ink-faint); stroke-opacity: 0.55; stroke-width: 1.2; }
   .e circle { fill: var(--accent); }
   .e-role path { stroke: var(--accent); stroke-opacity: 0.45; }
@@ -80,8 +63,9 @@ const TOPIC: Record<string, string> = {
     background: var(--paper); border: 1px solid var(--line); padding: 0 0 9px;
     text-decoration: none; color: var(--ink); cursor: grab; user-select: none; -webkit-user-drag: none;
     transition: box-shadow 0.18s var(--ease), border-color 0.18s;
+    z-index: 4;
   }
-  .node:hover, .node.drag { border-color: var(--accent); box-shadow: 0 10px 0 -4px var(--accent-wash); z-index: 3; }
+  .node:hover, .node.drag { border-color: var(--accent); box-shadow: 0 10px 0 -4px var(--accent-wash); z-index: 5; }
   .node.drag { cursor: grabbing; }
   .n-head { display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-bottom: 1px solid var(--line); background: var(--panel-2); font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.04em; color: var(--ink-soft); }
   .n-port { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--paper); }
@@ -93,6 +77,7 @@ const TOPIC: Record<string, string> = {
   .n-meta { border-style: dashed; }
 
   .center { width: 224px; cursor: grab; z-index: 2; padding-bottom: 12px; }
+  .center:hover, .center.drag { z-index: 2; }
   .n-photo { position: relative; margin: 14px auto 0; width: 150px; }
   .n-photo img { display: block; width: 100%; height: auto; border: 1px solid var(--line); pointer-events: none; }
   .n-about { margin: 12px 12px 0; font-size: 0.82rem; line-height: 1.4; color: var(--ink-soft); text-align: center; }
@@ -125,13 +110,14 @@ const TOPIC: Record<string, string> = {
     }
     function layout() {
       if (!wide()) return;
-      const b = board.getBoundingClientRect(), c = center.getBoundingClientRect();
-      const ccx = c.left + c.width / 2 - b.left, ccy = c.top + c.height / 2 - b.top;
+      const b = board.getBoundingClientRect();
+      const ph = center.querySelector('.n-photo img')!.getBoundingClientRect();
+      const ccx = ph.left + ph.width / 2 - b.left, ccy = ph.top + ph.height * 0.3 - b.top; // the pin, on the photo
+      const pin = document.getElementById('ng-pin')!; pin.setAttribute('cx', ccx.toFixed(1)); pin.setAttribute('cy', ccy.toFixed(1));
       for (const g of Array.from(svg.querySelectorAll<SVGGElement>('.e'))) {
         const n = board.querySelector<HTMLElement>(`.node[data-id="${g.dataset.to}"]`)!;
         const r = n.getBoundingClientRect();
-        const ncx = r.left + r.width / 2 - b.left, ncy = r.top + r.height / 2 - b.top;
-        const [x1, y1] = anchor(r, b, ccx, ccy), [x2, y2] = anchor(c, b, ncx, ncy);
+        const [x1, y1] = anchor(r, b, ccx, ccy), [x2, y2] = [ccx, ccy];
         // always draw left → right so the topic label reads upright
         const [ax, ay, bx, by, flip] = x1 <= x2 ? [x1, y1, x2, y2, false] : [x2, y2, x1, y1, true];
         const mx = (ax + bx) / 2;
@@ -167,8 +153,7 @@ const TOPIC: Record<string, string> = {
       const end = () => { start = null; n.classList.remove('drag'); };
       n.addEventListener('pointerup', end); n.addEventListener('pointercancel', end);
       n.addEventListener('click', (e) => {
-        if (moved) { e.preventDefault(); moved = false; return; }
-        if (n.getAttribute('href') === '#label') { e.preventDefault(); window.dispatchEvent(new CustomEvent('open-label')); }
+        if (moved) { e.preventDefault(); moved = false; }
       });
       n.addEventListener('dragstart', (e) => e.preventDefault());
     }

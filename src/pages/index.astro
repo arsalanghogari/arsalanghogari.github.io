@@ -1,18 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import RoleCard from '../components/RoleCard.astro';
 import MissionScene from '../components/MissionScene.astro';
 import NodeGraph from '../components/NodeGraph.astro';
-import RagPipeline from '../components/RagPipeline.astro';
-import FactorGraph from '../components/FactorGraph.astro';
-import LiveDetect from '../components/LiveDetect.astro';
-import ProjectViz from '../components/ProjectViz.astro';
-import Microfactory from '../components/Microfactory.astro';
-import { SITE, SOCIAL } from '../consts';
-import {
-  CURRENT_ROLES, TECHNICAL_PROJECTS,
-  TECH_SKILLS, EDUCATION,
-} from '../data/content';
+import NodeInspector from '../components/NodeInspector.astro';
+import { SOCIAL } from '../consts';
 ---
 
 <BaseLayout person={true}>
@@ -32,7 +23,7 @@ import {
           </h1>
           <p class="hero-tags reveal">Perception &nbsp;•&nbsp; SLAM &nbsp;•&nbsp; RAG &nbsp;•&nbsp; Systems</p>
           <div class="links reveal">
-            <a class="btn primary" href="#built">View Work</a>
+            <a class="btn primary" href="#about">View Work</a>
             <a class="btn" href={SOCIAL.resume} target="_blank" rel="noopener">Résumé ↗</a>
           </div>
         </div>
@@ -44,69 +35,12 @@ import {
   <!-- 02 · ABOUT -->
   <section id="about" class="sec" data-detect="about" data-conf="0.96">
     <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">02</span><h2 class="sec-title">About</h2></div>
+      <div class="sec-head"><span class="sec-idx">02</span><h2 class="sec-title">About · click any node</h2></div>
       <div class="io-reveal"><NodeGraph /></div>
     </div>
   </section>
 
-  <!-- 03 · WHAT I'VE BUILT -->
-  <section id="built" class="sec" data-detect="projects" data-conf="0.95">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">03</span><h2 class="sec-title">What I’ve Built</h2></div>
-
-      <p class="subhead">Projects</p>
-      <div class="grid">
-        {TECHNICAL_PROJECTS.map((p) => (
-          <a class="card io-reveal" href={p.href} target="_blank" rel="noopener">
-            <span class="ptop">
-              <span class="ptitle">{p.name}</span>
-              {p.status === 'live' && <span class="badge"><span class="dot">●</span> Live</span>}
-            </span>
-            <span class="psub">{p.subtitle}</span>
-            {p.viz === 'rag' && <span class="vizpan"><RagPipeline /></span>}
-            {p.viz === 'detect' && <LiveDetect />}
-            {p.viz === 'gtsam' && <span class="vizpan"><FactorGraph /></span>}
-            {p.viz === 'ptdrone' && <Microfactory />}
-            {p.viz === 'postcards' && <ProjectViz kind="postcards" />}
-            {(p.viz === 'parley' || p.viz === 'shroom' || p.viz === 'anchor') && <span class="vizpan"><ProjectViz kind={p.viz} /></span>}
-            <span class="pblurb">{p.blurb}</span>
-            <span class="ptech">{p.tech.join(' · ')}</span>
-          </a>
-        ))}
-      </div>
-      <div class="skills skills-block io-reveal">
-        {TECH_SKILLS.map((s) => <span class="chip">{s}</span>)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 · CURRENT EXPERIENCES -->
-  <section id="experience" class="sec" data-detect="experience.current" data-conf="0.97">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">04</span><h2 class="sec-title">Experience</h2></div>
-      <div class="roles"><span class="rail" aria-hidden="true"></span>
-        {CURRENT_ROLES.map((r) => <RoleCard role={r} />)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 · EDUCATION -->
-  <section id="education" class="sec" data-detect="education" data-conf="0.94">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-idx">05</span><h2 class="sec-title">Education</h2></div>
-      <div class="edu io-reveal">
-        <div class="edu-main">
-          <h3 class="edu-school">{EDUCATION.school}</h3>
-          <p class="edu-degree">{EDUCATION.degree}</p>
-          <p class="edu-detail">{EDUCATION.detail}</p>
-          <p class="edu-exchange">{EDUCATION.exchange}</p>
-        </div>
-        <div class="edu-honors">
-          {EDUCATION.honors.map((h) => <span class="chip">{h}</span>)}
-        </div>
-      </div>
-    </div>
-  </section>
+  <NodeInspector />
 </BaseLayout>
 
 <style>
@@ -146,65 +80,4 @@ import {
   .links { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
   .hero-scene { position: relative; justify-self: end; width: 100%; }
 
-  /* roles (cards rendered by RoleCard.astro) */
-  /* timeline rail down the left; fills as you scroll, a node per role lights when reached */
-  .roles { display: flex; flex-direction: column; border-top: 1px solid var(--line); position: relative; padding-left: 28px; }
-  .roles::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--line); }
-  .roles .rail { position: absolute; left: 7px; top: 0; width: 2px; height: 0; background: var(--accent); transition: height 0.15s linear; }
-  .roles :global(.role) { position: relative; }
-  .roles :global(.role)::before { content: ""; position: absolute; left: -26px; top: 34px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line); transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
-  .roles :global(.role.reached)::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-wash); }
-  @media (max-width: 720px) { .roles { padding-left: 22px; } .roles::before, .roles .rail { left: 4px; } .roles :global(.role)::before { left: -23px; width: 10px; height: 10px; } }
-
-  /* technical project cards */
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  /* diagrams are drawn for ~520px; on phones keep them at a readable size and let them pan sideways */
-  .vizpan { display: block; max-width: 100%; }
-  .card { min-width: 0; } /* grid items default to min-content; wide diagrams must not stretch the card */
-  @media (max-width: 720px) {
-    .vizpan { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
-    .vizpan::-webkit-scrollbar { display: none; }
-    .vizpan > :global(*) { min-width: 500px; }
-    .card { padding: 18px 16px; }
-  }
-  .card { background: var(--panel); border: 1px solid var(--line); padding: 22px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease); }
-  .card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 0 -4px var(--accent-wash); }
-  .ptop { display: flex; align-items: center; gap: 10px; }
-  .ptitle { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.01em; flex: 1; }
-  .card:hover .ptitle { color: var(--accent); }
-  .psub { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
-  .pblurb { color: var(--ink-soft); font-size: 0.96rem; flex: 1; }
-  .ptech { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; color: var(--ink-soft); text-transform: uppercase; border-top: 1px dashed var(--line); padding-top: 10px; }
-  .badge { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--good); border: 1px solid var(--good); padding: 1px 6px; white-space: nowrap; }
-  .badge .dot { color: var(--good-dot); }
-  .skills-block { margin-top: 18px; }
-
-
-  /* education */
-  .edu { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 24px; }
-  .edu-school { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -0.02em; margin: 0; }
-  .edu-degree { margin: 10px 0 0; font-size: 1.1rem; }
-  .edu-detail { margin: 4px 0 0; color: var(--ink-soft); }
-  .edu-exchange { margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); }
-  .edu-honors { display: flex; flex-wrap: wrap; gap: 8px; max-width: 320px; justify-content: flex-end; }
-  @media (max-width: 720px) { .edu-honors { justify-content: flex-start; max-width: none; } }
-
 </style>
-
-<script>
-  // timeline rail: fill height follows the viewport's reading line (40% down); nodes light as it passes them
-  const lists = Array.from(document.querySelectorAll<HTMLElement>('.roles'));
-  const update = () => {
-    const line = window.innerHeight * 0.4;
-    for (const list of lists) {
-      const r = list.getBoundingClientRect();
-      const fill = Math.max(0, Math.min(r.height, line - r.top));
-      (list.querySelector('.rail') as HTMLElement).style.height = `${fill}px`;
-      list.querySelectorAll<HTMLElement>('.role').forEach((role) => role.classList.toggle('reached', role.getBoundingClientRect().top + 40 <= line));
-    }
-  };
-  let raf = 0;
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { update(); raf = 0; }); };
-  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); update();
-</script>

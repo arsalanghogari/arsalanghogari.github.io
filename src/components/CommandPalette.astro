@@ -1,11 +1,10 @@
 ---
 import { SOCIAL, SITE } from '../consts';
+import { NODES } from '../data/nodes';
 
 const items = [
-  { id: 'about', label: 'Go to About', kind: 'nav', value: '#about' },
-  { id: 'built', label: 'Go to What I’ve Built', kind: 'nav', value: '#built' },
-  { id: 'experience', label: 'Go to Experience', kind: 'nav', value: '#experience' },
-  { id: 'education', label: 'Go to Education', kind: 'nav', value: '#education' },
+  { id: 'about', label: 'Go to the graph', kind: 'nav', value: '#about' },
+  ...NODES.map((n) => ({ id: `node-${n.id}`, label: `Inspect ${n.name} · ${n.title}`, kind: 'hash', value: `#/${n.id}` })),
   { id: 'contact', label: 'Go to Contact', kind: 'nav', value: '#contact' },
   { id: 'detect', label: 'Toggle detection mode', kind: 'event', value: 'toggle-detection' },
   { id: 'terminal', label: 'Open terminal', kind: 'event', value: 'open-terminal' },
@@ -146,7 +145,9 @@ const items = [
     function run(el: HTMLLIElement) {
       const { kind, value } = el.dataset;
       close();
-      if (kind === 'nav') {
+      if (kind === 'hash') {
+        location.hash = value!;
+      } else if (kind === 'nav') {
         document.querySelector(value!)?.scrollIntoView({ behavior: 'smooth' });
       } else if (kind === 'url') {
         window.open(value!, '_blank', 'noopener');

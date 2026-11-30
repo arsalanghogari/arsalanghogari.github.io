@@ -1,9 +1,8 @@
 ---
 import { SITE, SOCIAL } from '../consts';
 import run from '../data/gtsam-run.json';
-import {
-  CURRENT_ROLES, PAST_ROLES, TECHNICAL_PROJECTS, TECH_SKILLS, EDUCATION,
-} from '../data/content';
+import { TECH_SKILLS, EDUCATION } from '../data/content';
+import { NODES } from '../data/nodes';
 
 // Compact dataset handed to the client terminal as JSON.
 const data = {
@@ -15,9 +14,8 @@ const data = {
   resume: SOCIAL.resume,
   skills: TECH_SKILLS,
   education: `${EDUCATION.degree} — ${EDUCATION.school}. ${EDUCATION.honors.join(' · ')}.`,
-  experience: [...CURRENT_ROLES, ...PAST_ROLES].map((r) => ({
-    role: r.role, org: r.org, date: r.date, summary: r.summary,
-  })),
+  experience: NODES.filter((n) => n.kind === 'role').map((r) => ({ role: r.title, org: r.org, date: r.date, summary: r.line })),
+  nodes: NODES.map((n) => ({ id: n.id, name: n.name, title: n.title })),
   replay: (() => {
     // mission log + a visual event per line, generated from the real GTSAM export
     const first: Record<number, number> = {};
@@ -32,10 +30,7 @@ const data = {
     lines.push({ text: `✓ ${run.landmarks.length} landmarks under 0.30 m · ${run.edges.length} factors · ${run.poses.length} poses`, ev: { k: 'done' } });
     return { lines, run: { poses: run.poses, landmarks: run.landmarks, truth: run.truth, frames: run.frames.map((f) => f.landmarks), edges: run.edges } };
   })(),
-  projects: TECHNICAL_PROJECTS.map((p) => ({
-    id: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-    name: p.name, blurb: p.blurb,
-  })),
+  projects: NODES.filter((n) => n.kind === 'proj').map((p) => ({ id: p.id, name: p.title, blurb: `${p.summary} ${p.bullets.join(' ')}` })),
 };
 ---
 
@@ -286,6 +281,8 @@ const data = {
           ['contact', 'how to reach me'],
           ['social', 'links'],
           ['resume', 'open résumé'],
+          ['ros2 node list', 'every node on this site'],
+          ['ros2 node info &lt;name&gt;', 'open a node (e.g. ros2 node info robosub)'],
           ['replay', 'replay a SLAM run (real GTSAM output)'],
           ['detect', 'toggle detection mode'],
           ['clear', 'clear the screen'],
@@ -329,6 +326,16 @@ const data = {
       resume: () => {
         print('<span class="t-dim">opening résumé…</span>');
         window.open(data.resume, '_blank', 'noopener');
+      },
+      ros2: (args) => {
+        const find = (q: string) => data.nodes.find((n: any) => n.id === q.replace(/^\//, '') || n.name === (q.startsWith('/') ? q : '/' + q));
+        if (args[0] === 'node' && args[1] === 'list') {
+          print('<div class="t-cols">' + data.nodes.map((n: any) => `<span class="t-accent">${esc(n.name)}</span><span class="t-dim">${esc(n.title)}</span>`).join('') + '</div>');
+        } else if (args[0] === 'node' && args[1] === 'info' && args[2]) {
+          const n = find(args[2].toLowerCase());
+          if (!n) { print(`<span class="t-dim">no such node: ${esc(args[2])}. try </span><span class="t-accent">ros2 node list</span>`); return; }
+          print(`<span class="t-ok">opening ${esc(n.name)}…</span>`); close(); location.hash = `#/${n.id}`;
+        } else print('<span class="t-dim">usage: ros2 node list | ros2 node info &lt;name&gt;</span>');
       },
       replay: () => {
         if (replaying) { print('<span class="t-dim">already replaying…</span>'); return; }
