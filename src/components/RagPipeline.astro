@@ -2,7 +2,7 @@
 // Ask USG retrieval pipeline, drawn in SVG and animated with pure CSS.
 // A query splits into BM25 + pgvector lanes, fuses (RRF), pulls sibling
 // chunks, and streams the answer. Loops while on screen; motion-path dots.
-const LANE = { bm25: 'M92,100 C120,100 120,50 150,50 L220,50', vec: 'M92,100 C120,100 120,150 150,150 L220,150' };
+const LANE = { bm25: 'M92,100 C120,100 120,50 150,50', vec: 'M92,100 C120,100 120,150 150,150' };
 const MERGE = { bm25: 'M220,50 C240,50 240,100 262,100', vec: 'M220,150 C240,150 240,100 262,100' };
 ---
 
