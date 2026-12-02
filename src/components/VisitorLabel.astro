@@ -71,7 +71,7 @@ const wired = SITE.labelEndpoint.length > 0;
       <div class="vl-fields">
         <p class="vl-eyebrow">unlabeled sample detected</p>
         <h2 class="vl-title" id="vl-title">I can't classify you.</h2>
-        <p class="vl-lead">Help me label this one. It goes straight into the training set.</p>
+        <p class="vl-lead">Help me label you, visitor.</p>
 
         <fieldset class="vl-classes">
           <legend>class</legend>
@@ -92,7 +92,6 @@ const wired = SITE.labelEndpoint.length > 0;
           <button class="vl-skip" type="submit" value="skip">skip · stay unlabeled</button>
           <button class="btn primary vl-send" type="submit" value="send">submit label →</button>
         </div>
-        {wired && <p class="vl-fine">Saved to Arsalan's private sheet. Nothing else is tracked.</p>}
         <p class="vl-done" id="vl-done" hidden>{wired ? 'label saved ✓ added to the training set' : 'label applied ✓'}</p>
       </div>
     </div>
@@ -160,7 +159,6 @@ const wired = SITE.labelEndpoint.length > 0;
   .vl-skip:hover { color: var(--accent); }
   .vl-send { cursor: pointer; }
   .vl-done { margin: 12px 0 0; font-family: var(--font-mono); font-size: 0.78rem; color: var(--good); text-align: right; }
-  .vl-fine { margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.58rem; color: var(--ink-faint); text-align: right; }
 
   @media (max-width: 560px) {
     .vl-body { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
