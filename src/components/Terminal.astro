@@ -335,6 +335,8 @@ const data = {
           const n = find(args[2].toLowerCase());
           if (!n) { print(`<span class="t-dim">no such node: ${esc(args[2])}. try </span><span class="t-accent">ros2 node list</span>`); return; }
           print(`<span class="t-ok">opening ${esc(n.name)}…</span>`); close(); location.hash = `#/${n.id}`;
+          // come back to the terminal when the node popup is closed
+          if (n.id !== 'visitor') document.getElementById('ni')?.addEventListener('close', open, { once: true });
         } else print('<span class="t-dim">usage: ros2 node list | ros2 node info &lt;name&gt;</span>');
       },
       replay: () => {
